@@ -53,7 +53,6 @@ class "报名记录\nRegistration" as Registration {
   +id: Long
   +sessionId: Long
   +status: RegistrationStatus
-  +quantity: int
   +expiresAt: DateTime
   +idempotencyKey: String
 }
@@ -135,7 +134,7 @@ Registration --> RegistrationStatus
 Waitlist --> WaitlistStatus
 
 note bottom of Registration
-  同一用户 + 场次 + 票种
+  同一用户 + 场次
   最多一条有效报名
   （待确认/已确认/已核验）
 end note

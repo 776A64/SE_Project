@@ -21,15 +21,15 @@ note right of DB
   余量为 N 时成功数不超过 N。
 end note
 
-U -> Web : 提交报名（票种、数量、幂等键）
+U -> Web : 提交报名（票种、幂等键）
 Web -> R : POST /registrations
 R -> DB : BEGIN；校验活动有效性；\n在报名截止时间内；\n不存在重复有效报名
-R -> C : reserve(票种, 数量)
+R -> C : reserve(票种)
 C -> DB : SELECT ... FOR UPDATE（锁定票种余量）
 
 alt 余量足够
-  DB --> C : 预留成功，余量减 qty，15 分钟有效
-  C --> R : 预留成功（qty, expiresAt）
+  DB --> C : 预留成功，余量减 1，15 分钟有效
+  C --> R : 预留成功（expiresAt）
   R -> DB : INSERT registration
   R -> DB : COMMIT
   R --> Web : 201 待确认（15 分钟）

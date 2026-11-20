@@ -1,4 +1,4 @@
-@startuml UML_State_Registration
+@startuml UML状态图
 !pragma layout smetana
 title 报名记录状态图
 skinparam defaultFontName "Microsoft YaHei"

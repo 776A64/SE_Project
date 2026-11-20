@@ -1,4 +1,4 @@
-@startuml UML_Sequence_LastSeat
+@startuml UML时序图
 !pragma layout smetana
 title 最后名额报名与确认时序图
 skinparam defaultFontName "Microsoft YaHei"
@@ -19,14 +19,13 @@ database "数据库" as DB
 note right of DB
   余量为 1 时仅 1 个请求成功；
   余量为 N 时成功数不超过 N。
-  报名与名额服务共用同一数据库事务。
 end note
 
 U -> Web : 提交报名（票种、数量、幂等键）
 Web -> R : POST /registrations
-R -> DB : BEGIN；校验活动/截止/重复
+R -> DB : BEGIN；校验活动有效性；\n在报名截止时间内；\n不存在重复有效报名
 R -> C : reserve(票种, 数量)
-C -> DB : SELECT ... FOR UPDATE
+C -> DB : SELECT ... FOR UPDATE（锁定票种余量）
 
 alt 余量足够
   DB --> C : 预留成功，余量减 qty，15 分钟有效
@@ -42,10 +41,10 @@ end
 
 U -> Web : 15 分钟内点击确认
 Web -> R : POST /confirm
-R -> DB : BEGIN；校验状态/过期/截止
+R -> DB : BEGIN；校验活动有效性；\n在报名截止时间内；\n报名状态为待确认；\n预留未过期
 
 alt 校验通过
-  R -> DB : INSERT ticket；UPDATE registration
+  R -> DB : INSERT ticket；\nUPDATE registration=已确认
   R -> DB : COMMIT
   R --> Web : 200 已确认 + 票
   Web --> U : 展示票号与二维码

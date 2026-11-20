@@ -1,103 +1,98 @@
-@startuml UML_ClassDiagram
+@startuml UML类图
 !pragma layout smetana
 title 活动票务与报名系统类图
 skinparam defaultFontName "Microsoft YaHei"
 skinparam dpi 220
-skinparam padding 2
+skinparam padding 4
 skinparam backgroundColor white
 skinparam classAttributeIconSize 0
 skinparam shadowing false
-skinparam packageStyle rectangle
 skinparam classFontSize 11
 
-package "领域实体" {
-  class User {
-    +id: Long
-    +name: String
-    +phone: String
-    +status: String
-  }
-
-  class Role {
-    +id: Long
-    +code: String
-    +name: String
-  }
-
-  class UserRole {
-    +userId: Long
-    +roleId: Long
-  }
-
-  class Event {
-    +id: Long
-    +title: String
-    +type: String
-    +status: EventStatus
-    +rejectReason: String
-    +organizerId: Long
-  }
-
-  class Session {
-    +id: Long
-    +startTime: DateTime
-    +endTime: DateTime
-    +checkinStart: DateTime
-    +checkinEnd: DateTime
-    +signupDeadline: DateTime
-  }
-
-  class TicketType {
-    +id: Long
-    +name: String
-    +quota: int
-    +reserved: int
-  }
-
-  class Registration {
-    +id: Long
-    +sessionId: Long
-    +status: RegistrationStatus
-    +quantity: int
-    +expiresAt: DateTime
-    +idempotencyKey: String
-  }
-
-  class Waitlist {
-    +id: Long
-    +status: WaitlistStatus
-    +joinedAt: DateTime
-  }
-
-  class Ticket {
-    +id: Long
-    +{unique} ticketNo: String
-    +qrToken: String
-    +status: String
-  }
-
-  class CheckIn {
-    +id: Long
-    +operatorId: Long
-    +sessionId: Long
-    +checkedAt: DateTime
-    +result: String
-  }
-
-  class OperationLog {
-    +id: Long
-    +objectType: String
-    +objectId: Long
-    +action: String
-    +beforeStatus: String
-    +afterStatus: String
-    +createdAt: DateTime
-    +requestId: String
-    +result: String
-  }
+class "用户\nUser" as User {
+  +id: Long
+  +name: String
 }
 
-enum EventStatus {
+class "角色\nRole" as Role {
+  +id: Long
+  +name: String
+}
+
+class "用户角色\nUserRole" as UserRole {
+  +userId: Long
+  +roleId: Long
+}
+
+class "活动\nEvent" as Event {
+  +id: Long
+  +title: String
+  +type: String
+  +status: EventStatus
+  +rejectReason: String
+  +organizerId: Long
+}
+
+class "场次\nSession" as Session {
+  +id: Long
+  +startTime: DateTime
+  +endTime: DateTime
+  +checkinStart: DateTime
+  +checkinEnd: DateTime
+  +signupDeadline: DateTime
+}
+
+class "票种\nTicketType" as TicketType {
+  +id: Long
+  +name: String
+  +quota: int
+  +reserved: int
+}
+
+class "报名记录\nRegistration" as Registration {
+  +id: Long
+  +sessionId: Long
+  +status: RegistrationStatus
+  +quantity: int
+  +expiresAt: DateTime
+  +idempotencyKey: String
+}
+
+class "候补记录\nWaitlist" as Waitlist {
+  +id: Long
+  +status: WaitlistStatus
+  +joinedAt: DateTime
+}
+
+class "电子票\nTicket" as Ticket {
+  +id: Long
+  +{unique} ticketNo: String
+  +qrToken: String
+  +status: String
+}
+
+class "核验记录\nCheckIn" as CheckIn {
+  +id: Long
+  +operatorId: Long
+  +sessionId: Long
+  +checkedAt: DateTime
+  +result: String
+}
+
+class "操作日志\nOperationLog" as OperationLog {
+  +id: Long
+  +objectType: String
+  +objectId: Long
+  +action: String
+  +beforeStatus: String
+  +afterStatus: String
+  +createdAt: DateTime
+  +requestId: String
+  +result: String
+}
+
+
+enum "活动状态\nEventStatus" as EventStatus {
   DRAFT
   PENDING_REVIEW
   PUBLISHED
@@ -106,7 +101,7 @@ enum EventStatus {
   FINISHED
 }
 
-enum RegistrationStatus {
+enum "报名状态\nRegistrationStatus" as RegistrationStatus {
   PENDING
   CONFIRMED
   CANCELLED
@@ -115,7 +110,7 @@ enum RegistrationStatus {
   NO_SHOW
 }
 
-enum WaitlistStatus {
+enum "候补状态\nWaitlistStatus" as WaitlistStatus {
   WAITING
   PROMOTED
   CANCELLED

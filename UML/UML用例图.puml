@@ -1,0 +1,64 @@
+@startuml UML_UseCaseDiagram
+!pragma layout smetana
+title 活动票务与报名系统用例图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+left to right direction
+
+actor 游客 as Guest
+actor 参与者 as P
+actor 组织者 as O
+actor 检票人员 as I
+actor 平台管理员 as A
+
+rectangle "活动票务与报名系统" {
+  usecase "查询已发布活动" as UC1
+  usecase "查看活动详情" as UC2
+  usecase "报名/加入候补" as UC3
+  usecase "确认报名" as UC4
+  usecase "取消报名" as UC5
+  usecase "查看本人电子票" as UC6
+  usecase "创建/修改活动" as UC7
+  usecase "配置场次/票种" as UC8
+  usecase "提交审核" as UC9
+  usecase "取消活动" as UC10
+  usecase "导出名单/查看统计" as UC11
+  usecase "审核/发布/驳回" as UC12
+  usecase "查询操作日志" as UC13
+  usecase "扫码/票号核验" as UC15
+  usecase "处理重复核验" as UC16
+}
+
+Guest --> UC1
+Guest --> UC2
+
+P --> UC1
+P --> UC2
+P --> UC3
+P --> UC4
+P --> UC5
+P --> UC6
+
+O --> UC7
+O --> UC8
+O --> UC9
+O --> UC10
+O --> UC11
+A --> UC11
+
+A --> UC12
+A --> UC13
+
+I --> UC15
+I --> UC16
+
+UC16 .> UC15 : <<extend>>
+
+note right of UC15
+  仅在授权场次和
+  检票时间窗内
+end note
+
+@enduml

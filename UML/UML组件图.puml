@@ -1,0 +1,51 @@
+@startuml UML_ComponentDiagram
+!pragma layout smetana
+title 活动票务与报名系统组件图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam shadowing false
+left to right direction
+
+[参与者/组织者 Web] as Web
+[管理员后台] as Admin
+[检票 H5] as Check
+[API 控制器] as API
+[认证与权限] as Auth
+[活动服务] as EventS
+[报名/候补服务] as RegS
+[验票服务] as CheckS
+[查询/统计服务] as QueryS
+database "关系数据库" as DB
+[日志服务] as Log
+[对象存储] as Storage
+[定时任务] as Scheduler
+
+Web --> API
+Admin --> API
+Check --> API
+
+API --> Auth
+API --> EventS
+API --> RegS
+API --> CheckS
+API --> QueryS
+API --> Log : 日志查询
+
+EventS --> DB
+RegS --> DB
+CheckS --> DB
+QueryS --> DB
+
+EventS --> Log
+QueryS --> Log : 导出留痕
+RegS --> Log
+CheckS --> Log
+Log --> DB
+
+QueryS --> Storage : 导出文件
+Scheduler --> RegS : 过期释放/递补
+Scheduler --> CheckS : 未到场标记
+
+@enduml

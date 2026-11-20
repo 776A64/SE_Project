@@ -1,0 +1,58 @@
+@startuml UML_Sequence_LastSeat
+!pragma layout smetana
+title 最后名额报名与确认时序图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 260
+skinparam padding 2
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam maxMessageSize 220
+autonumber
+hide footbox
+
+actor 参与者 as U
+participant "Web/API" as Web
+participant "报名服务" as R
+participant "名额服务" as C
+database "数据库" as DB
+
+note right of DB
+  余量为 1 时仅 1 个请求成功；
+  余量为 N 时成功数不超过 N。
+  报名与名额服务共用同一数据库事务。
+end note
+
+U -> Web : 提交报名（票种、数量、幂等键）
+Web -> R : POST /registrations
+R -> DB : BEGIN；校验活动/截止/重复
+R -> C : reserve(票种, 数量)
+C -> DB : SELECT ... FOR UPDATE
+
+alt 余量足够
+  DB --> C : 预留成功，余量减 qty，15 分钟有效
+  C --> R : 预留成功（qty, expiresAt）
+  R -> DB : INSERT registration
+  R -> DB : COMMIT
+  R --> Web : 201 待确认（15 分钟）
+else 余量不足
+  C --> R : 名额不足
+  R -> DB : ROLLBACK
+  R --> Web : 409 名额不足
+end
+
+U -> Web : 15 分钟内点击确认
+Web -> R : POST /confirm
+R -> DB : BEGIN；校验状态/过期/截止
+
+alt 校验通过
+  R -> DB : INSERT ticket；UPDATE registration
+  R -> DB : COMMIT
+  R --> Web : 200 已确认 + 票
+  Web --> U : 展示票号与二维码
+else 已过期/已取消/已截止
+  R -> DB : ROLLBACK
+  R --> Web : 409 状态冲突
+  Web --> U : 提示不可确认
+end
+
+@enduml

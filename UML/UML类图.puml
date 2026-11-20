@@ -1,0 +1,148 @@
+@startuml UML_ClassDiagram
+!pragma layout smetana
+title 活动票务与报名系统类图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 220
+skinparam padding 2
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classFontSize 11
+
+package "领域实体" {
+  class User {
+    +id: Long
+    +name: String
+    +phone: String
+    +status: String
+  }
+
+  class Role {
+    +id: Long
+    +code: String
+    +name: String
+  }
+
+  class UserRole {
+    +userId: Long
+    +roleId: Long
+  }
+
+  class Event {
+    +id: Long
+    +title: String
+    +type: String
+    +status: EventStatus
+    +rejectReason: String
+    +organizerId: Long
+  }
+
+  class Session {
+    +id: Long
+    +startTime: DateTime
+    +endTime: DateTime
+    +checkinStart: DateTime
+    +checkinEnd: DateTime
+    +signupDeadline: DateTime
+  }
+
+  class TicketType {
+    +id: Long
+    +name: String
+    +quota: int
+    +reserved: int
+  }
+
+  class Registration {
+    +id: Long
+    +sessionId: Long
+    +status: RegistrationStatus
+    +quantity: int
+    +expiresAt: DateTime
+    +idempotencyKey: String
+  }
+
+  class Waitlist {
+    +id: Long
+    +status: WaitlistStatus
+    +joinedAt: DateTime
+  }
+
+  class Ticket {
+    +id: Long
+    +{unique} ticketNo: String
+    +qrToken: String
+    +status: String
+  }
+
+  class CheckIn {
+    +id: Long
+    +operatorId: Long
+    +sessionId: Long
+    +checkedAt: DateTime
+    +result: String
+  }
+
+  class OperationLog {
+    +id: Long
+    +objectType: String
+    +objectId: Long
+    +action: String
+    +beforeStatus: String
+    +afterStatus: String
+    +createdAt: DateTime
+    +requestId: String
+    +result: String
+  }
+}
+
+enum EventStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  CANCELLED
+  FINISHED
+}
+
+enum RegistrationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+  CHECKED_IN
+  NO_SHOW
+}
+
+enum WaitlistStatus {
+  WAITING
+  PROMOTED
+  CANCELLED
+  EXPIRED
+}
+
+User "1" -- "*" UserRole : 分配
+Role "1" -- "*" UserRole : 包含
+User "1" -- "*" Event : 组织
+User "1" -- "*" Registration : 提交
+User "1" -- "*" Waitlist : 加入
+User "1" -- "*" OperationLog : 操作
+Event "1" -- "*" Session : 包含
+Session "1" -- "*" TicketType : 配置
+TicketType "1" -- "*" Registration : 报名
+TicketType "1" -- "*" Waitlist : 候补
+Registration "1" -- "0..1" Ticket : 出票
+Ticket "1" -- "0..1" CheckIn : 核验
+
+Event --> EventStatus
+Registration --> RegistrationStatus
+Waitlist --> WaitlistStatus
+
+note bottom of Registration
+  同一用户 + 场次 + 票种
+  最多一条有效报名
+  （待确认/已确认/已核验）
+end note
+
+@enduml

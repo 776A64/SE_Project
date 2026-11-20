@@ -1,0 +1,30 @@
+@startuml UML_State_Registration
+!pragma layout smetana
+title 报名记录状态图
+skinparam defaultFontName "Microsoft YaHei"
+skinparam dpi 300
+skinparam backgroundColor white
+skinparam shadowing false
+
+state "待确认" as PENDING
+state "已确认" as CONFIRMED
+state "已取消" as CANCELLED
+state "已过期" as EXPIRED
+state "已核验" as CHECKED_IN
+state "未到场" as NO_SHOW
+
+[*] --> PENDING : 提交报名
+PENDING --> CONFIRMED : 15 分钟内确认
+PENDING --> CANCELLED : 取消/活动取消
+PENDING --> EXPIRED : 超时
+
+CONFIRMED --> CANCELLED : 取消/活动取消
+CONFIRMED --> CHECKED_IN : 检票窗内核验
+CONFIRMED --> NO_SHOW : 检票窗结束
+
+CANCELLED --> [*]
+EXPIRED --> [*]
+CHECKED_IN --> [*]
+NO_SHOW --> [*]
+
+@enduml

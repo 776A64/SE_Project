@@ -7,6 +7,7 @@ alice 的预留倒计时、票号、活动 14 核销率、核验时间窗、检�
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -269,6 +270,21 @@ def test_operation_logs_cover_required_actions(conn: sqlite3.Connection) -> None
         str(scalar(conn, "SELECT MIN(created_at) FROM operation_logs")), "%Y-%m-%dT%H:%M:%SZ"
     ).replace(tzinfo=UTC)
     assert datetime.now(UTC) - oldest <= timedelta(days=7, minutes=1)
+
+
+def test_login_page_demo_credentials_match_seed(conn: sqlite3.Connection) -> None:
+    """登录页“点击自动填入”的账号密码必须与种子数据一致,防止前端常量过期。"""
+    source = (Path(__file__).resolve().parents[1] / "app/static/js/auth.js").read_text(
+        encoding="utf-8"
+    )
+    pairs = re.findall(r'\{ username: "([^"]+)", password: "([^"]+)"', source)
+    assert {name for name, _ in pairs} == {"alice", "org", "staff01", "admin"}
+    for username, password in pairs:
+        row = conn.execute(
+            "SELECT password_hash FROM users WHERE username = ?", (username,)
+        ).fetchone()
+        assert row is not None, f"演示账号 {username} 不存在"
+        assert verify_password(str(row["password_hash"]), password), f"{username} 密码不匹配"
 
 
 def test_reserved_matches_registrations(conn: sqlite3.Connection) -> None:

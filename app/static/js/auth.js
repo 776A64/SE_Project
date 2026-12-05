@@ -5,12 +5,11 @@
 import { auth, errorText } from "./api.js";
 import { qs, el, clear, setBusy, toastErr, toastOk } from "./ui.js";
 
-const DEMO_PASSWORD = "Demo@12345";
 const DEMO_ACCOUNTS = [
-  { username: "alice", role: "参与者", desc: "林小满 · 已确认票 / 待确认 / 候补" },
-  { username: "org", role: "组织者", desc: "拾光文化 · 活动与统计" },
-  { username: "inspector", role: "检票员", desc: "小周 · 仅授权部分场次" },
-  { username: "admin", role: "管理员", desc: "平台运营 · 审核与日志" },
+  { username: "alice", password: "Alice12345", role: "参与者", desc: "林小满 · 已确认票 / 待确认 / 候补" },
+  { username: "org", password: "Org123456", role: "组织者", desc: "拾光文化 · 活动与统计" },
+  { username: "staff01", password: "Staff12345", role: "检票员", desc: "小赵 · 仅授权部分场次" },
+  { username: "admin", password: "Admin12345", role: "管理员", desc: "平台运营 · 审核与日志" },
 ];
 
 const state = { mode: "login", busy: false };
@@ -55,7 +54,7 @@ function renderDemo() {
         click: () => {
           setMode("login");
           dom.loginUsername.value = account.username;
-          dom.loginPassword.value = DEMO_PASSWORD;
+          dom.loginPassword.value = account.password;
           dom.loginPassword.focus();
         },
       },

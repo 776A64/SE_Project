@@ -16,7 +16,7 @@ schema 初始化完成
 
 ```text
 $ python -m pytest tests -q
-190 passed in 76.21s
+191 passed in 86.87s
 ```
 
 - 15 个测试文件，覆盖持久化、仓储、安全、服务、API、页面路由、演示数据、并发。

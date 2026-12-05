@@ -69,3 +69,4 @@ python -m pylint app/<pkg> --rcfile=pylintrc --score=y
 | T3 前端 | 1 | 13 模板/13 JS 全部 `node --check` | base 的 `nav_active` 裸文本、移动端 min-width |
 | T4 API | 1 | 85 个 API/页面测试 | 检票鉴权顺序、URL 前缀、错误信封 |
 | T4 修复（我） | — | 190/190 | 统计票种计数、审核时间字段、失效票二维码 |
+| 登录页修复（用户反馈） | — | 191/191 | 演示账号密码与种子不一致、inspector 账号不存在 |

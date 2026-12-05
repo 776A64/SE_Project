@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}活动统计 · 拾光现场{% endblock %}
+{% block nav_active %}org_events{% endblock %}
+{% block topbar_title %}活动统计{% endblock %}
+{% block topbar_crumb %}<span>组织者中心</span> <span>/</span> <span>统计与名单</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="text-xs text-muted" href="/organizer/events">← 返回活动管理</a>
+    <h1 id="statsTitle">活动统计</h1>
+    <p class="sub" id="statsSub">报名、确认、核验与票种余量一目了然。</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-ghost" id="refreshBtn" type="button">刷新</button>
+    <button class="btn btn-primary" id="exportBtn" type="button">导出 CSV</button>
+  </div>
+</div>
+
+<div id="statsState"></div>
+
+<div id="statsRoot" class="hidden">
+  <div class="metric-grid mb-16" id="metricGrid"></div>
+
+  <div class="card mb-16">
+    <div class="card-head">
+      <h3>各场次报名分布</h3>
+      <span class="aside">按已确认人数 / 名额</span>
+    </div>
+    <div class="card-body">
+      <div class="bar-chart" id="sessionChart"></div>
+    </div>
+  </div>
+
+  <div class="card mb-16">
+    <div class="card-head">
+      <h3>票种明细</h3>
+      <span class="aside" id="typeSummary"></span>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>场次</th>
+            <th>票种</th>
+            <th class="num">价格</th>
+            <th class="num">名额</th>
+            <th class="num">已占</th>
+            <th class="num">已确认</th>
+            <th class="num">已核验</th>
+            <th>售罄进度</th>
+          </tr>
+        </thead>
+        <tbody id="typeTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>报名名单</h3>
+      <span class="aside" id="rosterCount"></span>
+    </div>
+    <div class="card-body">
+      <div class="row wrap mb-12">
+        <input class="input" id="rosterSearch" type="search" placeholder="搜索姓名 / 账号 / 票号"
+               autocomplete="off" style="width:260px">
+        <select class="select" id="rosterStatus" style="width:150px;margin-left:8px">
+          <option value="">全部状态</option>
+          <option value="PENDING">待确认</option>
+          <option value="CONFIRMED">已确认</option>
+          <option value="CHECKED_IN">已核验</option>
+          <option value="CANCELLED">已取消</option>
+          <option value="EXPIRED">已过期</option>
+          <option value="NO_SHOW">未到场</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>观众</th>
+              <th>场次</th>
+              <th>票种</th>
+              <th>状态</th>
+              <th>票号</th>
+              <th>报名时间</th>
+              <th>确认 / 核验时间</th>
+            </tr>
+          </thead>
+          <tbody id="rosterTbody"></tbody>
+        </table>
+      </div>
+      <div class="table-empty hidden" id="rosterEmpty">没有符合条件的报名记录。</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/stats.js') }}"></script>
+{% endblock %}

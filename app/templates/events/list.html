@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}发现活动 · 拾光现场{% endblock %}
+{% block nav_active %}events{% endblock %}
+{% block topbar_title %}发现活动{% endblock %}
+{% block topbar_crumb %}<span>首页</span>{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-body">
+    <div class="eyebrow">CITY · LIVE · SEASON</div>
+    <h2>在城市日落之前，<br>听见现场。</h2>
+    <p class="meta">音乐节、戏剧、放映与市集——挑一场喜欢的现场，约上朋友一起去。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#eventGrid">浏览活动</a>
+      <a class="btn btn-ghost" href="/me/tickets" style="background:transparent;border-color:#33415c;color:#dbe4f3;">我的电子票</a>
+    </div>
+  </div>
+  <div class="hero-date" aria-hidden="true">
+    <div class="d" id="heroCount">—</div>
+    <div class="m">场现场</div>
+    <div class="w">正在发生</div>
+  </div>
+</section>
+
+<div class="chips mt-16" id="typeChips" role="group" aria-label="活动类型"></div>
+
+<form class="filter-bar mt-12" id="filterForm" role="search">
+  <div class="grow">
+    <input class="input" id="keywordInput" name="keyword" type="search"
+           placeholder="搜索活动名称、场地或关键词" autocomplete="off">
+  </div>
+  <input class="input" id="cityInput" name="city" style="width:110px" placeholder="城市" autocomplete="off">
+  <span class="divider" aria-hidden="true"></span>
+  <input class="input" id="dateFrom" name="date_from" type="date" style="width:145px" aria-label="开始日期">
+  <span class="label">至</span>
+  <input class="input" id="dateTo" name="date_to" type="date" style="width:145px" aria-label="结束日期">
+  <label class="check"><input type="checkbox" id="hasTickets"> 仅看有票</label>
+  <select class="select" id="sortSelect" name="sort" style="width:124px" aria-label="排序">
+    <option value="recommend">推荐排序</option>
+    <option value="time_asc">时间最早</option>
+    <option value="time_desc">时间最晚</option>
+    <option value="price_asc">价格最低</option>
+    <option value="price_desc">价格最高</option>
+    <option value="newest">最新发布</option>
+  </select>
+  <button class="btn btn-dark" id="searchBtn" type="submit">筛选</button>
+  <button class="btn btn-ghost" id="resetBtn" type="button">重置</button>
+</form>
+
+<div class="section-head">
+  <h2>全部活动</h2>
+  <span class="hint" id="resultMeta">加载中…</span>
+</div>
+
+<div class="event-grid" id="eventGrid" aria-live="polite"></div>
+<div class="pager hidden" id="pager"></div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/list.js') }}"></script>
+{% endblock %}

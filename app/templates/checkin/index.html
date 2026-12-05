@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}现场检票 · 拾光现场{% endblock %}
+{% block nav_active %}checkin{% endblock %}
+{% block topbar_title %}现场检票{% endblock %}
+{% block topbar_crumb %}<span>检票工作台</span> <span>/</span> <span>现场检票</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>现场检票</h1>
+    <p class="sub">输入或扫描电子票号，回车查询并核验入场。仅可核验授权场次。</p>
+  </div>
+  <div class="page-head-actions">
+    <span class="badge badge-ok" id="onlineBadge">在线</span>
+    <button class="btn btn-ghost" id="refreshRecent" type="button">刷新记录</button>
+  </div>
+</div>
+
+<div class="checkin-layout">
+  <div class="card">
+    <div class="card-head">
+      <h3>票号核验</h3>
+      <span class="aside">支持扫码枪直接输入</span>
+    </div>
+    <div class="card-body">
+      <div class="checkin-box">
+        <label class="field">
+          <span>电子票号</span>
+          <div class="scan-field">
+            <span class="scan-icon" aria-hidden="true">⌁</span>
+            <input class="input" id="ticketInput" type="text" inputmode="text"
+                   placeholder="例如 TK-2026-000123" autocomplete="off" spellcheck="false" autofocus>
+            <button class="btn btn-primary" id="lookupBtn" type="button">查询</button>
+          </div>
+        </label>
+        <p class="text-xs text-muted mt-8 mb-0">回车查询；核验成功后会自动清空输入并刷新最近记录。</p>
+      </div>
+
+      <div id="checkinState" class="mt-16"></div>
+      <div id="resultArea" class="mt-16"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>最近核验</h3>
+      <span class="aside" id="recentCount"></span>
+    </div>
+    <div class="card-body">
+      <div id="recentState"></div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/checkin.js') }}"></script>
+{% endblock %}

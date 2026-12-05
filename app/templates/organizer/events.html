@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}活动管理 · 拾光现场{% endblock %}
+{% block nav_active %}org_events{% endblock %}
+{% block topbar_title %}活动管理{% endblock %}
+{% block topbar_crumb %}<span>组织者中心</span> <span>/</span> <span>活动管理</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>活动管理</h1>
+    <p class="sub">创建活动、维护场次与票种，提交平台审核后即可对外发布。</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-ghost" id="refreshBtn" type="button">刷新</button>
+    <a class="btn btn-primary" id="newEventBtn" href="/organizer/events/new">+ 新建活动</a>
+  </div>
+</div>
+
+<div class="metric-strip mb-16">
+  <div class="metric"><div class="k">全部活动</div><div class="v" id="statAll">—</div></div>
+  <div class="metric"><div class="k">已发布</div><div class="v" id="statPublished">—</div></div>
+  <div class="metric"><div class="k">待审核</div><div class="v" id="statPending">—</div></div>
+  <div class="metric"><div class="k">草稿 / 取消 / 结束</div><div class="v" id="statDraft">—</div></div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h3>我的活动</h3>
+    <span class="aside" id="orgCount">加载中…</span>
+  </div>
+  <div class="card-body">
+    <div class="row wrap mb-12">
+      <div class="chips" id="orgFilters" role="group" aria-label="活动状态筛选"></div>
+      <input class="input" id="orgSearch" type="search" placeholder="搜索活动名称" autocomplete="off"
+             style="width:220px;height:34px;margin-left:auto">
+    </div>
+    <div id="orgState"></div>
+    <div class="table-wrap hidden" id="orgTable">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>活动</th>
+            <th>状态</th>
+            <th class="num">场次</th>
+            <th class="num">票种</th>
+            <th class="num">报名</th>
+            <th class="num">最低价</th>
+            <th>更新时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="orgTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/org_events.js') }}"></script>
+{% endblock %}

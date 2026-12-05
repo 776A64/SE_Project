@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}操作日志 · 拾光现场{% endblock %}
+{% block nav_active %}admin_logs{% endblock %}
+{% block topbar_title %}操作日志{% endblock %}
+{% block topbar_crumb %}<span>平台管理</span> <span>/</span> <span>操作日志</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>操作日志</h1>
+    <p class="sub">只读审计视图，记录登录、活动流转、报名与核验等关键操作。</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-ghost" id="refreshBtn" type="button">刷新</button>
+  </div>
+</div>
+
+<div class="card mb-16">
+  <div class="card-body">
+    <form class="filter-grid" id="logForm" autocomplete="off">
+      <label class="field">
+        <span>开始日期</span>
+        <input class="input" id="dateFrom" type="date">
+      </label>
+      <label class="field">
+        <span>结束日期</span>
+        <input class="input" id="dateTo" type="date">
+      </label>
+      <label class="field">
+        <span>操作人 ID</span>
+        <input class="input" id="actorId" type="number" min="1" step="1" placeholder="例如 1">
+      </label>
+      <label class="field">
+        <span>动作</span>
+        <input class="input" id="actionInput" list="actionList" placeholder="全部动作">
+        <datalist id="actionList">
+          <option value="LOGIN"></option>
+          <option value="LOGOUT"></option>
+          <option value="EVENT_CREATE"></option>
+          <option value="EVENT_UPDATE"></option>
+          <option value="EVENT_SUBMIT"></option>
+          <option value="EVENT_APPROVE"></option>
+          <option value="EVENT_REJECT"></option>
+          <option value="EVENT_CANCEL"></option>
+          <option value="REGISTRATION_CREATE"></option>
+          <option value="REGISTRATION_CONFIRM"></option>
+          <option value="REGISTRATION_CANCEL"></option>
+          <option value="CHECKIN_VERIFY"></option>
+        </datalist>
+      </label>
+      <label class="field">
+        <span>对象类型</span>
+        <input class="input" id="objectInput" list="objectList" placeholder="全部对象">
+        <datalist id="objectList">
+          <option value="EVENT"></option>
+          <option value="REGISTRATION"></option>
+          <option value="TICKET"></option>
+          <option value="CHECKIN"></option>
+          <option value="USER"></option>
+          <option value="WAITLIST"></option>
+        </datalist>
+      </label>
+      <div class="row" style="align-items:flex-end;gap:8px">
+        <button class="btn btn-primary" id="searchBtn" type="submit">查询</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">重置</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h3>日志明细</h3>
+    <span class="aside" id="logCount">加载中…</span>
+  </div>
+  <div class="card-body">
+    <div id="logState"></div>
+    <div class="table-wrap hidden" id="logTable">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>操作人</th>
+            <th>动作</th>
+            <th>对象</th>
+            <th>状态变化</th>
+            <th>结果</th>
+            <th>详情 / 来源</th>
+          </tr>
+        </thead>
+        <tbody id="logTbody"></tbody>
+      </table>
+    </div>
+    <div class="mt-12" id="pager"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/logs.js') }}"></script>
+{% endblock %}

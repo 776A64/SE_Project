@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}活动详情 · 拾光现场{% endblock %}
+{% block nav_active %}events{% endblock %}
+{% block topbar_title %}活动详情{% endblock %}
+{% block topbar_crumb %}<a href="/">活动列表</a> <span>/</span> <span id="crumbTitle">详情</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="row">
+      <a class="btn btn-ghost btn-sm" href="/">← 返回活动列表</a>
+      <span class="badge badge-muted" id="eventStatus">加载中</span>
+    </div>
+    <h1 class="mt-12" id="eventTitle">活动详情</h1>
+    <p class="sub" id="eventSub">正在加载活动信息…</p>
+  </div>
+  <div class="page-head-actions">
+    <a class="btn btn-ghost" href="/me/registrations">我的报名</a>
+  </div>
+</div>
+
+<div id="detailState"></div>
+
+<div class="detail-grid hidden" id="detailRoot">
+  <div class="detail-main">
+    <div class="detail-hero" id="detailHero">
+      <div class="eyebrow" id="heroEyebrow">EVENT</div>
+      <h1 id="heroTitle">—</h1>
+      <div class="meta" id="heroMeta"></div>
+      <div class="detail-tags" id="detailTags"></div>
+    </div>
+
+    <section class="card card-pad">
+      <h3>活动介绍</h3>
+      <p class="text-muted mt-8" id="eventDesc" style="font-size:13px;line-height:1.9"></p>
+      <div class="info-grid mt-16" id="infoGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>选择场次</h3>
+        <span class="aside" id="sessionHint">—</span>
+      </div>
+      <div class="card-body">
+        <div class="session-list" id="sessionList"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>票种与余票</h3>
+        <span class="aside" id="ticketHint">请先选择场次</span>
+      </div>
+      <div class="card-body">
+        <div class="ticket-list" id="ticketList"></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="detail-aside">
+    <div class="card booking-card" id="bookingCard">
+      <div class="row">
+        <span class="text-muted" style="font-size:12px">应付金额</span>
+        <span class="badge badge-muted" id="bookingLeft" style="margin-left:auto">—</span>
+      </div>
+      <div class="price-line">
+        <span class="amount" id="bookingPrice">—</span>
+        <span class="unit" id="bookingUnit">/ 人</span>
+      </div>
+      <div class="booking-hint" id="bookingHint">请选择场次与票种</div>
+      <button class="btn btn-primary btn-block mt-12" id="registerBtn" type="button" disabled>立即报名</button>
+      <button class="btn btn-danger-ghost btn-block mt-8 hidden" id="waitlistBtn" type="button">加入候补</button>
+      <a class="btn btn-dark btn-block mt-8 hidden" id="ticketLink" href="/me/tickets">查看电子票</a>
+
+      <div class="hold-panel hidden" id="holdPanel">
+        <div class="label">待确认 · 名额已为你保留</div>
+        <div class="countdown" id="holdCountdown">15:00</div>
+        <div class="booking-hint" id="holdNote">请在倒计时结束前确认，逾期自动释放</div>
+        <button class="btn btn-green btn-block mt-8" id="confirmBtn" type="button">立即确认</button>
+        <a class="btn btn-ghost btn-block mt-8" href="/me/registrations">去我的报名查看</a>
+      </div>
+
+      <p class="booking-hint mt-12">报名成功后 15 分钟内需确认，逾期名额自动释放。</p>
+    </div>
+
+    <div class="card card-pad">
+      <h3 style="font-size:14px">报名须知</h3>
+      <ul class="kv-list mt-8" id="policyList">
+        <li class="kv-row"><span class="k">确认时限</span><span class="v">15 分钟</span></li>
+        <li class="kv-row"><span class="k">票种限购</span><span class="v">每人每场 1 张</span></li>
+        <li class="kv-row"><span class="k">入场方式</span><span class="v">电子票核验</span></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/detail.js') }}"></script>
+{% endblock %}

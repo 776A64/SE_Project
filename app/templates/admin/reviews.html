@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}活动审核 · 拾光现场{% endblock %}
+{% block nav_active %}admin_reviews{% endblock %}
+{% block topbar_title %}活动审核{% endblock %}
+{% block topbar_crumb %}<span>平台管理</span> <span>/</span> <span>活动审核</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>活动审核</h1>
+    <p class="sub">审核组织者提交的活动信息与场次票种，通过后活动才会公开。</p>
+  </div>
+  <div class="page-head-actions">
+    <span class="badge badge-warn" id="reviewCount">—</span>
+    <button class="btn btn-ghost" id="refreshBtn" type="button">刷新队列</button>
+  </div>
+</div>
+
+<div id="reviewState"></div>
+
+<div class="review-layout">
+  <div class="card">
+    <div class="card-head">
+      <h3>待审队列</h3>
+      <span class="aside">按提交时间排序</span>
+    </div>
+    <div class="card-body" style="padding:8px">
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+  <div class="card" id="detailPane">
+    <div class="card-body">
+      <div id="detailEmpty"></div>
+      <div id="detailBody" class="hidden">
+        <div class="row wrap" style="align-items:flex-start;gap:12px">
+          <div class="grow">
+            <div class="row" style="gap:10px">
+              <h2 class="mb-0" id="detailTitle" style="font-size:20px"></h2>
+              <span id="detailStatus"></span>
+            </div>
+            <div class="detail-tags mt-8" id="detailTags"></div>
+          </div>
+        </div>
+
+        <div class="info-grid mt-16" id="detailMeta"></div>
+
+        <div class="divider"></div>
+
+        <h4 class="mb-8">活动介绍</h4>
+        <p class="text-sm" id="detailDesc" style="white-space:pre-wrap;color:var(--text);line-height:1.8"></p>
+
+        <div class="divider"></div>
+
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h4 class="mb-0">场次与票种</h4>
+          <span class="text-xs text-muted" id="detailSessionCount"></span>
+        </div>
+        <div class="table-wrap mt-8">
+          <table class="data">
+            <thead>
+              <tr><th>场次</th><th>时间</th><th>票种</th><th class="num">名额</th></tr>
+            </thead>
+            <tbody id="detailSessions"></tbody>
+          </table>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row wrap" style="justify-content:space-between;gap:12px">
+          <div class="text-xs text-muted" id="detailOrganizer"></div>
+          <div class="row" style="gap:8px">
+            <button class="btn btn-danger-ghost" id="rejectBtn" type="button">驳回</button>
+            <button class="btn btn-green" id="approveBtn" type="button">通过审核</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/reviews.js') }}"></script>
+{% endblock %}

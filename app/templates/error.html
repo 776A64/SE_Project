@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}出错了 · 拾光现场{% endblock %}
+{% block nav_active %}{% endblock %}
+{% block topbar_title %}出错了{% endblock %}
+{% block topbar_crumb %}<span>错误页</span>{% endblock %}
+{% block page_class %}page-center{% endblock %}
+
+{% block content %}
+{% set err_code = code if code is defined and code else (status if status is defined and status else 500) %}
+{% set err_text = message if message is defined and message else '' %}
+{% set err_title = '页面走丢了' if err_code|int == 404 else ('没有访问权限' if err_code|int == 403 else '服务暂时不可用') %}
+{% set err_desc = '你访问的页面不存在或已被移动，可以回到活动列表继续逛逛。' if err_code|int == 404
+   else ('当前账号无权查看该内容，请确认登录身份或联系管理员。' if err_code|int == 403
+   else '服务器遇到了一点问题，请稍后重试；若持续出现请联系管理员。') %}
+<div class="error-page">
+  <div class="error-code">{{ err_code }}</div>
+  <h1 class="error-title">{{ err_title }}</h1>
+  <p class="error-desc">{{ err_text or err_desc }}</p>
+  {% if err_text and err_desc %}<p class="error-desc text-muted">{{ err_desc }}</p>{% endif %}
+  <div class="error-actions">
+    <a class="btn btn-primary" href="/">回到活动列表</a>
+    <a class="btn btn-ghost" href="/me/registrations">我的报名</a>
+    <button class="btn btn-ghost" type="button" onclick="history.length > 1 ? history.back() : location.assign('/')">返回上一页</button>
+  </div>
+  <div class="text-xs text-muted mt-24">拾光现场 · 活动票务与报名系统</div>
+</div>
+{% endblock %}

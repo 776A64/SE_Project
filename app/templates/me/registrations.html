@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}我的报名 · 拾光现场{% endblock %}
+{% block nav_active %}registrations{% endblock %}
+{% block topbar_title %}我的报名{% endblock %}
+{% block topbar_crumb %}<span>个人中心</span> <span>/</span> <span>我的报名</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的报名</h1>
+    <p class="sub">待确认的报名请在倒计时结束前完成确认，逾期名额会自动释放。</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-ghost" id="refreshBtn" type="button">刷新</button>
+    <a class="btn btn-ghost" href="/me/tickets">我的电子票</a>
+    <a class="btn btn-primary" href="/">发现活动</a>
+  </div>
+</div>
+
+<div class="metric-strip mb-16">
+  <div class="metric"><div class="k">待确认</div><div class="v" id="statPending">—</div></div>
+  <div class="metric"><div class="k">已确认</div><div class="v" id="statConfirmed">—</div></div>
+  <div class="metric"><div class="k">已检票</div><div class="v" id="statChecked">—</div></div>
+  <div class="metric"><div class="k">已取消 / 过期</div><div class="v" id="statCancelled">—</div></div>
+</div>
+
+<div class="section-head">
+  <h2>报名记录</h2>
+  <span class="hint" id="regCount">加载中…</span>
+</div>
+
+<div class="chips mb-12" id="regFilters" role="group" aria-label="报名状态筛选"></div>
+<div id="regState"></div>
+<div class="list-card hidden" id="regList"></div>
+
+<div class="card mt-16 hidden" id="waitlistSection">
+  <div class="card-head">
+    <h3>我的候补</h3>
+    <span class="aside" id="waitlistHint"></span>
+  </div>
+  <div class="card-body">
+    <div class="list-card" id="waitlistList"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/my.js') }}"></script>
+{% endblock %}

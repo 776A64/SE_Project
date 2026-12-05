@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>登录 · 拾光现场</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-brand">
+      <a class="brand" href="/">
+        <span class="brand-logo" aria-hidden="true">拾</span>
+        <span class="brand-name">拾光<em>现场</em></span>
+      </a>
+
+      <div class="auth-copy">
+        <div class="eyebrow">LIVE · TICKETING · TOGETHER</div>
+        <h1>在日落之前，<br>遇见下一场现场。</h1>
+        <p>城市漫游、音乐节、话剧与展览——一站式完成发现、报名、候补与电子票核验。名额实时同步，先到先得，不再错过。</p>
+        <div class="auth-points">
+          <span class="auth-point">15 分钟预留</span>
+          <span class="auth-point">候补自动递补</span>
+          <span class="auth-point">电子票二维码</span>
+          <span class="auth-point">实时余票</span>
+        </div>
+      </div>
+
+      <div class="auth-foot">拾光现场 · 活动票务与报名系统 · 课程演示环境</div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <h2 id="authTitle">欢迎回来</h2>
+        <p class="sub" id="authSub">登录后即可报名活动、查看电子票。</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+          <button type="button" class="active" id="tabLogin" role="tab" aria-selected="true">登录</button>
+          <button type="button" id="tabRegister" role="tab" aria-selected="false">注册</button>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginUsername">用户名</label>
+            <input class="input" id="loginUsername" name="username" autocomplete="username"
+                   placeholder="请输入用户名" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">密码</label>
+            <input class="input" id="loginPassword" name="password" type="password"
+                   autocomplete="current-password" placeholder="请输入密码" required>
+          </div>
+          <div class="field err" id="loginError" role="alert"></div>
+          <button class="btn btn-primary btn-lg btn-block" id="loginSubmit" type="submit">登录</button>
+        </form>
+
+        <form id="registerForm" class="hidden" novalidate>
+          <div class="field">
+            <label for="regUsername">用户名</label>
+            <input class="input" id="regUsername" name="username" autocomplete="username"
+                   placeholder="3-32 位字母、数字或下划线" required>
+            <span class="hint">注册后默认为「参与者」角色。</span>
+          </div>
+          <div class="field">
+            <label for="regDisplayName">昵称</label>
+            <input class="input" id="regDisplayName" name="display_name" autocomplete="nickname"
+                   placeholder="展示在报名与电子票上" required>
+          </div>
+          <div class="field">
+            <label for="regPhone">手机号</label>
+            <input class="input" id="regPhone" name="phone" autocomplete="tel"
+                   placeholder="选填，用于现场联系">
+          </div>
+          <div class="field">
+            <label for="regPassword">密码</label>
+            <input class="input" id="regPassword" name="password" type="password"
+                   autocomplete="new-password" placeholder="至少 6 位" required>
+          </div>
+          <div class="field">
+            <label for="regPassword2">确认密码</label>
+            <input class="input" id="regPassword2" name="password2" type="password"
+                   autocomplete="new-password" placeholder="再次输入密码" required>
+          </div>
+          <div class="field err" id="registerError" role="alert"></div>
+          <button class="btn btn-primary btn-lg btn-block" id="registerSubmit" type="submit">创建账号</button>
+        </form>
+
+        <div class="demo-box">
+          <b>演示账号（点击自动填入）</b>
+          参与者 / 组织者 / 检票员 / 管理员，统一密码 <code>Demo@12345</code>；
+          也可手输 bob、carol、org2 体验多用户场景。
+          <div class="demo-accounts" id="demoAccounts"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script>
+    window.__USER__ = {% if user is defined and user %}{"id": {{ user.id|tojson }}, "display_name": {{ user.display_name|tojson }}, "roles": {{ user.roles|default([], true)|tojson }}}{% else %}null{% endif %};
+  </script>
+  <script type="module" src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

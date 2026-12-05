@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}我的电子票 · 拾光现场{% endblock %}
+{% block nav_active %}tickets{% endblock %}
+{% block topbar_title %}我的电子票{% endblock %}
+{% block topbar_crumb %}<span>个人中心</span> <span>/</span> <span>电子票</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>我的电子票</h1>
+    <p class="sub">入场时向检票员出示二维码或票号；二维码由服务端生成，请勿截图外传。</p>
+  </div>
+  <div class="page-head-actions">
+    <button class="btn btn-ghost" id="refreshBtn" type="button">刷新</button>
+    <a class="btn btn-ghost" href="/me/registrations">我的报名</a>
+    <a class="btn btn-primary" href="/">发现活动</a>
+  </div>
+</div>
+
+<div class="row wrap mb-16">
+  <div class="chips" id="filterChips" role="group" aria-label="电子票状态筛选"></div>
+  <span class="hint text-muted" id="ticketCount" style="margin-left:auto;font-size:12px">加载中…</span>
+</div>
+
+<div id="ticketsState"></div>
+<div class="ticket-grid hidden" id="ticketGrid"></div>
+
+<div class="card card-pad mt-16">
+  <div class="row wrap" style="gap:18px">
+    <div class="stat-inline"><span class="v">1</span><span class="k">人一票，仅限本人使用</span></div>
+    <div class="stat-inline"><span class="v">15</span><span class="k">分钟确认时限</span></div>
+    <div class="stat-inline"><span class="v">QR</span><span class="k">入场凭二维码 / 票号</span></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/tickets.js') }}"></script>
+{% endblock %}

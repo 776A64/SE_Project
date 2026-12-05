@@ -1,0 +1,113 @@
+{#
+  基础布局：深色侧栏 + 顶栏 + 主内容区 + toast/弹窗挂载点。
+  服务端只注入当前用户（window.__USER__），页面数据全部由 ES module 调 /api 获取。
+#}
+{% set me = me if me is defined and me else (user if user is defined and user else (current_user if current_user is defined and current_user else none)) %}
+{% set roles_ctx = roles if roles is defined and roles else (me.roles if me and me.roles is defined and me.roles else []) %}
+{% set roles = roles_ctx.split(',') if roles_ctx is string else roles_ctx %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}拾光现场 · 活动票务{% endblock %}</title>
+  {# 子模板用 {% block nav_active %}events{% endblock %} 标记当前导航；放在注释里避免文本被渲染到 head/body。 #}
+  <!-- {% block nav_active %}{% endblock %} -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% set nav = self.nav_active()|trim %}
+  <div class="app">
+    <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
+    <aside class="sidebar" id="appSidebar">
+      <a class="brand" href="/">
+        <span class="brand-logo" aria-hidden="true">拾</span>
+        <span class="brand-name">拾光<em>现场</em></span>
+      </a>
+
+      <div class="role-pill" id="rolePill">
+        <i aria-hidden="true"></i>
+        <span id="rolePillText">访客</span>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <div class="nav-group">发现</div>
+        <a class="nav-item {% if nav == 'events' %}active{% endif %}" href="/">
+          <span class="dot" aria-hidden="true"></span>发现活动
+        </a>
+        <a class="nav-item {% if nav == 'registrations' %}active{% endif %}" href="/me/registrations" data-roles="PARTICIPANT">
+          <span class="dot" aria-hidden="true"></span>我的报名
+        </a>
+        <a class="nav-item {% if nav == 'tickets' %}active{% endif %}" href="/me/tickets" data-roles="PARTICIPANT">
+          <span class="dot" aria-hidden="true"></span>电子票
+        </a>
+
+        <div class="nav-group" data-roles="ORGANIZER">主办方</div>
+        <a class="nav-item {% if nav == 'org_events' %}active{% endif %}" href="/organizer/events" data-roles="ORGANIZER">
+          <span class="dot" aria-hidden="true"></span>活动管理
+        </a>
+        <a class="nav-item {% if nav == 'org_new' %}active{% endif %}" href="/organizer/events/new" data-roles="ORGANIZER">
+          <span class="dot" aria-hidden="true"></span>新建活动
+        </a>
+
+        <div class="nav-group" data-roles="ADMIN">平台</div>
+        <a class="nav-item {% if nav == 'admin_reviews' %}active{% endif %}" href="/admin/reviews" data-roles="ADMIN">
+          <span class="dot" aria-hidden="true"></span>活动审核
+        </a>
+        <a class="nav-item {% if nav == 'admin_logs' %}active{% endif %}" href="/admin/logs" data-roles="ADMIN">
+          <span class="dot" aria-hidden="true"></span>操作日志
+        </a>
+
+        <div class="nav-group" data-roles="INSPECTOR">现场</div>
+        <a class="nav-item {% if nav == 'checkin' %}active{% endif %}" href="/checkin" data-roles="INSPECTOR">
+          <span class="dot" aria-hidden="true"></span>检票工作台
+        </a>
+      </nav>
+
+      <div class="sidebar-note">
+        <b>演示环境</b>
+        数据每日重置，支付与短信为模拟。
+      </div>
+
+      <div class="sidebar-profile">
+        <span class="avatar" id="avatarBox" aria-hidden="true">访</span>
+        <span class="grow" style="min-width:0">
+          <span class="pname" id="profileName">未登录</span>
+          <span class="prole" id="profileRole">访客</span>
+        </span>
+        <button class="logout hidden" id="logoutBtn" type="button" title="退出登录">退出</button>
+      </div>
+      <a class="btn btn-primary btn-sm hidden" id="loginEntry" href="/login" style="margin:0 6px 6px;">登录 / 注册</a>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-controls="appSidebar" aria-expanded="false"></button>
+        <div class="topbar-title">{% block topbar_title %}拾光现场{% endblock %}</div>
+        <div class="topbar-crumb">{% block topbar_crumb %}<span>活动票务系统</span>{% endblock %}</div>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-actions" id="topbarActions"></div>
+      </header>
+
+      <main class="page {% block page_class %}{% endblock %}" id="pageRoot">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+  <div id="modalRoot"></div>
+
+  <script>
+    window.__USER__ = {% if me %}{"id": {{ me.id|tojson }}, "display_name": {{ me.display_name|tojson }}, "username": {{ (me.username if me.username is defined and me.username else '')|tojson }}, "roles": {{ roles|map('string')|list|tojson }}}{% else %}null{% endif %};
+  </script>
+  <script type="module">
+    import { initShell } from "{{ url_for('static', filename='js/ui.js') }}";
+    initShell();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}新建活动 · 拾光现场{% endblock %}
+{% block nav_active %}org_events{% endblock %}
+{% block topbar_title %}活动编辑{% endblock %}
+{% block topbar_crumb %}<span>组织者中心</span> <span>/</span> <span>活动编辑</span>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="text-xs text-muted" id="backLink" href="/organizer/events">← 返回活动管理</a>
+    <h1 id="pageTitle">新建活动</h1>
+    <p class="sub" id="pageSub">先保存为草稿，确认场次与票种无误后再提交平台审核。</p>
+  </div>
+  <div class="page-head-actions">
+    <span id="statusHint"></span>
+    <a class="btn btn-ghost" id="cancelBtn" href="/organizer/events">取消</a>
+    <button class="btn btn-primary" id="saveBtn" type="submit" form="eventForm">保存草稿</button>
+  </div>
+</div>
+
+<div id="pageState"></div>
+
+<form id="eventForm" novalidate autocomplete="off">
+  <div class="detail-grid">
+    <div class="detail-main">
+      <div class="card">
+        <div class="card-head">
+          <h3>基本信息</h3>
+          <span class="aside">对外展示的活动信息</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>活动名称 <em class="req">*</em></span>
+              <input class="input" id="titleInput" name="title" maxlength="80" placeholder="例如：城市漫游音乐节">
+            </label>
+            <label class="field">
+              <span>活动类型 <em class="req">*</em></span>
+              <select class="select" id="typeSelect" name="type">
+                <option value="">请选择类型</option>
+                <option value="音乐节">音乐节</option>
+                <option value="戏剧">戏剧</option>
+                <option value="放映">放映</option>
+                <option value="市集">市集</option>
+                <option value="论坛">论坛</option>
+                <option value="摄影">摄影</option>
+                <option value="其他">其他</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>城市 <em class="req">*</em></span>
+              <input class="input" id="cityInput" name="city" maxlength="40" placeholder="例如：杭州">
+            </label>
+            <label class="field span-2">
+              <span>场地 <em class="req">*</em></span>
+              <input class="input" id="venueInput" name="venue" maxlength="120" placeholder="例如：西湖区·落日剧场">
+            </label>
+            <label class="field">
+              <span>主题色</span>
+              <input class="input" id="coverColor" name="cover_color" type="color" value="#1d4ed8" style="height:38px;padding:4px">
+            </label>
+            <label class="field">
+              <span>推广位</span>
+              <span class="row" style="height:38px;align-items:center">
+                <input id="promoPaid" name="promo_paid" type="checkbox">
+                <span class="text-xs text-muted">购买推广（在列表优先展示）</span>
+              </span>
+            </label>
+            <label class="field span-2">
+              <span>活动介绍</span>
+              <textarea class="textarea" id="descInput" name="description" rows="5"
+                        placeholder="介绍活动亮点、适合人群、入场须知等"></textarea>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <h3>场次与票种</h3>
+          <span class="aside">至少 1 个场次，每个场次至少 1 个票种</span>
+        </div>
+        <div class="card-body">
+          <div class="repeater" id="sessionsRepeater"></div>
+          <div class="empty-add" id="sessionsEmpty">还没有场次，点击下方按钮添加第一场。</div>
+          <button class="btn btn-ghost mt-12" id="addSessionBtn" type="button">+ 添加场次</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="detail-aside">
+      <div class="card">
+        <div class="card-head"><h3>提交前检查</h3></div>
+        <div class="card-body">
+          <div class="kv-list">
+            <div class="kv-row"><span class="k">结束时间</span><span class="v">必须晚于开始时间</span></div>
+            <div class="kv-row"><span class="k">名额</span><span class="v">必须为正整数</span></div>
+            <div class="kv-row"><span class="k">报名截止</span><span class="v">建议早于场次开始</span></div>
+            <div class="kv-row"><span class="k">审核</span><span class="v">提交后不可编辑</span></div>
+          </div>
+          <div class="divider"></div>
+          <div id="formError"></div>
+          <p class="text-xs text-muted mb-0">保存后可在活动管理中提交审核；审核通过前不会出现在公开列表。</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/edit_event.js') }}"></script>
+{% endblock %}

@@ -2,7 +2,7 @@
 !pragma layout smetana
 title 活动票务与报名系统类图
 skinparam defaultFontName "Microsoft YaHei"
-skinparam dpi 220
+skinparam dpi 150
 skinparam padding 4
 skinparam backgroundColor white
 skinparam classAttributeIconSize 0
@@ -47,6 +47,7 @@ class "票种\nTicketType" as TicketType {
   +name: String
   +quota: int
   +reserved: int
+  +priceCents: int
 }
 
 class "报名记录\nRegistration" as Registration {
@@ -55,6 +56,8 @@ class "报名记录\nRegistration" as Registration {
   +status: RegistrationStatus
   +expiresAt: DateTime
   +idempotencyKey: String
+  +cancelReason: String
+  +version: int
 }
 
 class "候补记录\nWaitlist" as Waitlist {
@@ -78,6 +81,12 @@ class "核验记录\nCheckIn" as CheckIn {
   +result: String
 }
 
+class "检票授权\nCheckinAssignment" as CheckinAssignment {
+  +userId: Long
+  +sessionId: Long
+  +assignedAt: DateTime
+}
+
 class "操作日志\nOperationLog" as OperationLog {
   +id: Long
   +objectType: String
@@ -88,6 +97,8 @@ class "操作日志\nOperationLog" as OperationLog {
   +createdAt: DateTime
   +requestId: String
   +result: String
+  +detail: String
+  +ip: String
 }
 
 
@@ -128,6 +139,8 @@ TicketType "1" -- "*" Registration : 报名
 TicketType "1" -- "*" Waitlist : 候补
 Registration "1" -- "0..1" Ticket : 出票
 Ticket "1" -- "0..1" CheckIn : 核验
+User "1" -- "*" CheckinAssignment : 授权
+Session "1" -- "*" CheckinAssignment : 授权场次
 
 Event --> EventStatus
 Registration --> RegistrationStatus

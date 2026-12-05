@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 运行时 | Python 3.13 | 虚拟环境与依赖见 `requirements.txt` |
 | Web | Flask 3.1 | 应用工厂 `app/__init__.py`，蓝图见 `app/api/`、`app/web/` |
-| 持久化 | SQLite 3（stdlib `sqlite3`） | 手写 DDL 于 `schema.sql`，WAL 模式，无 ORM |
+| 持久化 | SQLite 3（stdlib `sqlite3`） | 建表 DDL 于 `schema.sql`，WAL 模式，无 ORM |
 | 模板 | Jinja2 | 服务端渲染页面骨架，数据由前端 `fetch` 加载 |
 | 前端 | 原生 ES Modules + CSS | `app/static/js/*.js`，无构建步骤 |
 | 二维码 | segno | 电子票二维码由服务端生成 PNG |
@@ -57,7 +57,7 @@ app/
 schema.sql           建表 DDL（触发器/索引/约束）
 scripts/             init_db / seed_demo / reconcile / count_lines
 tests/               单元与集成测试（pytest）
-docs/lab3/           实验三的规格、计划、测试计划、验证记录与报告
+docs/lab3/           实验三的规格、开发计划、AI 协作记录、测试计划与验证证据
 tools/              接口烟测、浏览器 E2E、PlantUML 渲染工具
 UML/                 类图/时序图/状态图/用例图/组件图（PlantUML）
 UI界面/              实验二界面设计稿
@@ -86,7 +86,7 @@ python -m scripts.reconcile                     # 票种 reserved 与有效报�
 
 ## 6. 文档与验证工具
 
-- 实验三提交物：[`docs/lab3/实验三报告.pdf`](docs/lab3/实验三报告.pdf)；全部文档导航见 [`docs/lab3/README.md`](docs/lab3/README.md)。
+- 实验三报告由 `docs/lab3/build_report.py` 生成，报告文件属于本地产物，不纳入版本库；全部文档导航见 [`docs/lab3/README.md`](docs/lab3/README.md)。
 - `tools/smoke_api.py`：对运行中的服务做 22 项接口断言（需先启动 `python run.py`）。
 - `tools/e2e/smoke.mjs`：用 Playwright 驱动本机 Chrome 走 11 项页面检查。首次使用：
 

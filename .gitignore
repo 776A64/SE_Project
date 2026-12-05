@@ -16,4 +16,7 @@ node_modules/
 tools/plantuml.jar
 tools/e2e/docs/
 docs/lab3/实验三报告.html
+# 实验报告为提交时本地生成，不纳入版本库
+docs/lab3/实验三报告.md
+docs/lab3/实验三报告.pdf
 *.log

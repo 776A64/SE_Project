@@ -428,7 +428,7 @@ def release(conn: sqlite3.Connection, ticket_type_id: int) -> bool:
 
 
 def release_many(conn: sqlite3.Connection, ticket_type_id: int, count: int) -> bool:
-    """一次性释放 count 个名额;reserved 不足时返回 False(T2 取消活动用)。"""
+    """一次性释放 count 个名额;reserved 不足时返回 False(取消活动时批量释放)。"""
     if count <= 0:
         return True
     cursor = conn.execute(

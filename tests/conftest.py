@@ -38,5 +38,5 @@ def conn(app: Flask) -> Iterator[sqlite3.Connection]:
 
 @pytest.fixture()
 def client(app: Flask) -> FlaskClient:
-    """返回 Flask 测试客户端(蓝图在 T3 注册)。"""
+    """返回 Flask 测试客户端(蓝图在应用工厂中注册)。"""
     return app.test_client()

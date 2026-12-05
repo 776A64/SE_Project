@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  width: 1440px; height: 900px; overflow: hidden;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: #f4f6fb; color: #0f172a;
+}
+.app { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.sidebar {
+  position: absolute; left: 0; top: 0; width: 220px; height: 900px;
+  background: #0f172a; color: #fff;
+}
+.brand { position: absolute; left: 24px; top: 26px; height: 34px; }
+.logo {
+  position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 10px;
+  background: #ff5a3c; color: #fff; text-align: center; line-height: 32px;
+  font-size: 17px; font-weight: 800;
+}
+.brand-name { position: absolute; left: 44px; top: 1px; font-size: 20px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+.brand-name span { color: #ff7a63; }
+.role-pill {
+  position: absolute; left: 20px; top: 78px; width: 180px; height: 30px;
+  line-height: 30px; padding-left: 12px; border-radius: 8px;
+  background: #1b253a; color: #cbd5e1; font-size: 12px;
+}
+.role-pill i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ff5a3c; margin-right: 7px; vertical-align: 1px; }
+.menu { position: absolute; left: 14px; top: 126px; width: 192px; }
+.item {
+  position: relative; height: 44px; line-height: 44px; padding-left: 16px;
+  border-radius: 11px; color: #9aa6ba; font-size: 13px; margin-bottom: 4px;
+}
+.item.active { background: #1e2a42; color: #fff; font-weight: 700; }
+.item-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #3b4a63; margin-right: 12px; vertical-align: 1px; }
+.item.active .item-dot { background: #ff5a3c; }
+.item .count {
+  position: absolute; right: 12px; top: 12px; height: 20px; line-height: 20px;
+  padding: 0 7px; border-radius: 10px; background: #ff5a3c; color: #fff;
+  font-size: 10px; font-weight: 700;
+}
+.sidebar-note {
+  position: absolute; left: 20px; top: 560px; width: 180px; padding: 14px;
+  border-radius: 12px; background: #151f33; color: #8e9bb0; font-size: 11px; line-height: 1.7;
+}
+.sidebar-note b { color: #e2e8f0; display: block; margin-bottom: 4px; font-size: 12px; }
+.profile { position: absolute; left: 18px; bottom: 24px; width: 184px; height: 48px; }
+.avatar {
+  position: absolute; left: 0; top: 6px; width: 36px; height: 36px; border-radius: 50%;
+  background: #ff5a3c; color: #fff; text-align: center; line-height: 36px;
+  font-size: 13px; font-weight: 700;
+}
+.profile .pname { position: absolute; left: 48px; top: 7px; color: #fff; font-size: 13px; font-weight: 700; }
+.profile .prole { position: absolute; left: 48px; top: 25px; color: #7f8ba1; font-size: 11px; }
+.main { position: absolute; left: 220px; top: 0; width: 1220px; height: 900px; }
+.topbar {
+  position: absolute; left: 0; top: 0; width: 1220px; height: 70px;
+  background: #fff; border-bottom: 1px solid #e8ecf3;
+}
+.search {
+  position: absolute; left: 26px; top: 16px; width: 390px; height: 38px;
+  line-height: 38px; padding-left: 18px; border-radius: 19px;
+  background: #f5f7fb; border: 1px solid #e2e7f0; color: #8a94a6; font-size: 12px;
+}
+.search b { color: #c0c7d3; font-weight: 400; margin-right: 8px; }
+.city { position: absolute; left: 444px; top: 16px; height: 38px; line-height: 38px; color: #475569; font-size: 12px; }
+.city b { color: #0f172a; }
+.top-actions { position: absolute; right: 26px; top: 16px; width: 250px; height: 38px; color: #64748b; font-size: 12px; }
+.top-actions span { white-space: nowrap; }
+.top-actions .bell { position: absolute; right: 152px; top: 9px; font-size: 16px; color: #64748b; }
+.top-actions .dot { position: absolute; right: 147px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #ff5a3c; }
+.topbar-title { position: absolute; left: 26px; top: 19px; font-size: 15px; font-weight: 700; }
+.topbar-sub { position: absolute; left: 26px; top: 42px; color: #94a3b8; font-size: 11px; }
+.h1 { position: absolute; left: 28px; top: 94px; font-size: 28px; font-weight: 800; letter-spacing: .5px; }
+.sub { position: absolute; left: 28px; top: 138px; color: #7b8496; font-size: 12px; }
+.sub b { color: #ff5a3c; }
+.btn { display: inline-block; height: 40px; line-height: 40px; padding: 0 20px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; }
+.btn-primary { background: #ff5a3c; color: #fff; }
+.btn-dark { background: #0f172a; color: #fff; }
+.btn-ghost { background: #fff; color: #334155; border: 1px solid #dbe2ec; }
+.btn-green { background: #16a34a; color: #fff; }
+.btn-red-ghost { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+.btn-sm { height: 30px; line-height: 30px; padding: 0 12px; border-radius: 8px; font-size: 11px; }
+.card {
+  position: absolute; background: #fff; border: 1px solid #e9edf4; border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+}
+.card-head { font-size: 15px; font-weight: 800; }
+.muted { color: #7b8496; }
+.small { font-size: 11px; }
+.badge {
+  display: inline-block; height: 22px; line-height: 22px; padding: 0 9px;
+  border-radius: 11px; font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.badge-green { background: #e9f8ef; color: #15803d; }
+.badge-orange { background: #fff3e6; color: #c2410c; }
+.badge-red { background: #feecec; color: #b91c1c; }
+.badge-gray { background: #f1f5f9; color: #64748b; }
+.badge-blue { background: #eaf1ff; color: #1d4ed8; }
+.badge-purple { background: #f3e8ff; color: #6d28d9; }
+.hero {
+  position: absolute; left: 28px; top: 180px; width: 1164px; height: 190px;
+  background: #16213a; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, .14);
+}
+.hero .c1 { position: absolute; right: 120px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: #1d2b49; }
+.hero .c2 { position: absolute; right: -40px; top: 90px; width: 190px; height: 190px; border-radius: 50%; background: #223253; }
+.hero .eyebrow { position: absolute; left: 30px; top: 24px; color: #ff8d75; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+.hero .title { position: absolute; left: 30px; top: 48px; width: 600px; color: #fff; font-size: 30px; line-height: 1.28; font-weight: 800; }
+.hero .meta { position: absolute; left: 30px; top: 128px; color: #aebbd0; font-size: 12px; }
+.hero .cta { position: absolute; left: 30px; top: 150px; height: 34px; line-height: 34px; padding: 0 16px; border-radius: 9px; background: #ff5a3c; color: #fff; font-size: 11px; font-weight: 700; }
+.hero .datebox { position: absolute; right: 34px; top: 28px; width: 136px; height: 132px; border-radius: 16px; background: #ff5a3c; color: #fff; }
+.hero .datebox .d { position: absolute; left: 0; top: 14px; width: 136px; text-align: center; font-size: 52px; line-height: 56px; font-weight: 800; }
+.hero .datebox .m { position: absolute; left: 0; top: 74px; width: 136px; text-align: center; font-size: 11px; letter-spacing: 2px; }
+.hero .datebox .w { position: absolute; left: 0; top: 96px; width: 136px; text-align: center; font-size: 10px; color: #ffd8cf; letter-spacing: 1px; }
+.chips { position: absolute; left: 28px; top: 390px; height: 36px; }
+.chip {
+  display: inline-block; height: 34px; line-height: 32px; padding: 0 17px;
+  border-radius: 17px; border: 1px solid #e2e7f0; background: #fff;
+  color: #475569; font-size: 12px; margin-right: 10px;
+}
+.chip.active { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 700; }
+.filter-select {
+  display: inline-block; height: 34px; line-height: 32px; padding: 0 14px;
+  border-radius: 10px; border: 1px solid #e2e7f0; background: #fff; color: #475569; font-size: 12px; margin-left: 8px;
+}
+.section-row { position: absolute; left: 28px; top: 440px; width: 1164px; }
+.section-title { font-size: 17px; font-weight: 800; }
+.section-more { position: absolute; right: 0; top: 2px; color: #ff5a3c; font-size: 11px; font-weight: 700; }
+.event-card {
+  position: absolute; width: 372px; height: 200px; background: #fff;
+  border: 1px solid #e9edf4; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, .05);
+}
+.poster { position: absolute; left: 0; top: 0; width: 372px; height: 96px; overflow: hidden; }
+.poster .circle { position: absolute; right: -22px; top: -42px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.poster .date { position: absolute; left: 16px; top: 12px; color: #fff; font-size: 23px; font-weight: 800; letter-spacing: 1px; }
+.poster .date span { font-size: 10px; font-weight: 400; letter-spacing: 1px; color: rgba(255,255,255,.78); margin-left: 4px; }
+.poster .kind { position: absolute; left: 16px; top: 50px; color: rgba(255,255,255,.82); font-size: 10px; letter-spacing: 2px; }
+.poster .status { position: absolute; right: 12px; top: 12px; background: rgba(255,255,255,.94); color: #0f766e; font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 11px; }
+.event-title { position: absolute; left: 16px; top: 110px; width: 338px; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.event-meta { position: absolute; left: 16px; top: 136px; width: 338px; color: #7b8496; font-size: 11px; }
+.event-foot { position: absolute; left: 16px; top: 162px; color: #ff5a3c; font-size: 16px; font-weight: 800; }
+.event-foot span { color: #94a3b8; font-size: 10px; font-weight: 400; }
+.event-deadline { position: absolute; right: 14px; top: 166px; color: #94a3b8; font-size: 10px; }
+</style></head>
+<body><div class="app">
+    <div style="position:absolute;left:0;top:0;width:1440px;height:900px;background:#0f172a;"></div>
+    <div style="position:absolute;left:-90px;top:-140px;width:420px;height:420px;border-radius:50%;background:#17233b;"></div>
+    <div style="position:absolute;right:-80px;bottom:-160px;width:460px;height:460px;border-radius:50%;background:#18243c;"></div>
+    <div class="brand" style="left:36px;top:30px;"><div class="logo">拾</div><div class="brand-name" style="color:#fff;">拾光<span>现场</span></div></div>
+    <div style="position:absolute;right:38px;top:30px;height:36px;line-height:36px;color:#94a3b8;font-size:12px;">← 返回活动详情</div>
+    <div class="card" style="left:340px;top:190px;width:760px;height:520px;border-radius:22px;">
+      <div style="position:absolute;right:28px;top:26px;color:#94a3b8;font-size:10px;">订单号 REG-20261031-0286</div>
+      <div style="position:absolute;left:30px;top:28px;width:34px;height:34px;border-radius:50%;background:#e9f8ef;color:#16a34a;text-align:center;line-height:34px;font-size:16px;font-weight:800;">✓</div>
+      <div style="position:absolute;left:76px;top:25px;font-size:20px;font-weight:800;">报名已提交</div>
+      <div style="position:absolute;left:76px;top:54px;color:#7b8496;font-size:11px;">名额已为你保留，请在倒计时结束前确认</div>
+      <div style="position:absolute;left:30px;top:92px;width:700px;height:70px;background:#f7f9fc;border-radius:12px;">
+        <div style="position:absolute;left:16px;top:13px;color:#94a3b8;font-size:10px;">活动</div>
+        <div style="position:absolute;left:16px;top:32px;color:#0f172a;font-size:13px;font-weight:700;">城市漫游音乐节</div>
+        <div style="position:absolute;left:246px;top:13px;color:#94a3b8;font-size:10px;">场次</div>
+        <div style="position:absolute;left:246px;top:32px;color:#0f172a;font-size:13px;font-weight:700;">10/31 周六 14:00</div>
+        <div style="position:absolute;left:472px;top:13px;color:#94a3b8;font-size:10px;">票种</div>
+        <div style="position:absolute;left:472px;top:32px;color:#0f172a;font-size:13px;font-weight:700;">普通票</div>
+      </div>
+      <div style="position:absolute;left:30px;top:190px;color:#7b8496;font-size:12px;">请在倒计时结束前确认报名</div>
+      <div style="position:absolute;left:28px;top:212px;color:#ff5a3c;font-size:70px;line-height:78px;font-weight:800;letter-spacing:3px;">14:59</div>
+      <div style="position:absolute;left:30px;top:304px;width:700px;height:8px;background:#f1f5f9;border-radius:4px;">
+        <div style="width:82%;height:8px;background:#ff5a3c;border-radius:4px;"></div>
+      </div>
+      <div style="position:absolute;left:30px;top:322px;color:#94a3b8;font-size:10px;">剩余 14 分 59 秒 · 超时未确认将自动释放名额</div>
+      <div class="btn btn-primary" style="position:absolute;left:30px;top:376px;width:330px;height:46px;line-height:46px;font-size:13px;">确认报名</div>
+      <div class="btn btn-ghost" style="position:absolute;left:380px;top:376px;width:350px;height:46px;line-height:46px;font-size:13px;">取消报名</div>
+      <div style="position:absolute;left:30px;top:444px;width:700px;height:1px;background:#edf1f6;"></div>
+      <div style="position:absolute;left:30px;top:462px;color:#94a3b8;font-size:10px;line-height:1.8;">确认后将生成电子票，可在“我的报名”中查看。</div>
+      <div style="position:absolute;right:30px;top:462px;color:#0f766e;font-size:10px;">✓ 名额已锁定</div>
+    </div>
+    </div></body></html>

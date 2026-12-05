@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  width: 1440px; height: 900px; overflow: hidden;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: #f4f6fb; color: #0f172a;
+}
+.app { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.sidebar {
+  position: absolute; left: 0; top: 0; width: 220px; height: 900px;
+  background: #0f172a; color: #fff;
+}
+.brand { position: absolute; left: 24px; top: 26px; height: 34px; }
+.logo {
+  position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 10px;
+  background: #ff5a3c; color: #fff; text-align: center; line-height: 32px;
+  font-size: 17px; font-weight: 800;
+}
+.brand-name { position: absolute; left: 44px; top: 1px; font-size: 20px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+.brand-name span { color: #ff7a63; }
+.role-pill {
+  position: absolute; left: 20px; top: 78px; width: 180px; height: 30px;
+  line-height: 30px; padding-left: 12px; border-radius: 8px;
+  background: #1b253a; color: #cbd5e1; font-size: 12px;
+}
+.role-pill i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ff5a3c; margin-right: 7px; vertical-align: 1px; }
+.menu { position: absolute; left: 14px; top: 126px; width: 192px; }
+.item {
+  position: relative; height: 44px; line-height: 44px; padding-left: 16px;
+  border-radius: 11px; color: #9aa6ba; font-size: 13px; margin-bottom: 4px;
+}
+.item.active { background: #1e2a42; color: #fff; font-weight: 700; }
+.item-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #3b4a63; margin-right: 12px; vertical-align: 1px; }
+.item.active .item-dot { background: #ff5a3c; }
+.item .count {
+  position: absolute; right: 12px; top: 12px; height: 20px; line-height: 20px;
+  padding: 0 7px; border-radius: 10px; background: #ff5a3c; color: #fff;
+  font-size: 10px; font-weight: 700;
+}
+.sidebar-note {
+  position: absolute; left: 20px; top: 560px; width: 180px; padding: 14px;
+  border-radius: 12px; background: #151f33; color: #8e9bb0; font-size: 11px; line-height: 1.7;
+}
+.sidebar-note b { color: #e2e8f0; display: block; margin-bottom: 4px; font-size: 12px; }
+.profile { position: absolute; left: 18px; bottom: 24px; width: 184px; height: 48px; }
+.avatar {
+  position: absolute; left: 0; top: 6px; width: 36px; height: 36px; border-radius: 50%;
+  background: #ff5a3c; color: #fff; text-align: center; line-height: 36px;
+  font-size: 13px; font-weight: 700;
+}
+.profile .pname { position: absolute; left: 48px; top: 7px; color: #fff; font-size: 13px; font-weight: 700; }
+.profile .prole { position: absolute; left: 48px; top: 25px; color: #7f8ba1; font-size: 11px; }
+.main { position: absolute; left: 220px; top: 0; width: 1220px; height: 900px; }
+.topbar {
+  position: absolute; left: 0; top: 0; width: 1220px; height: 70px;
+  background: #fff; border-bottom: 1px solid #e8ecf3;
+}
+.search {
+  position: absolute; left: 26px; top: 16px; width: 390px; height: 38px;
+  line-height: 38px; padding-left: 18px; border-radius: 19px;
+  background: #f5f7fb; border: 1px solid #e2e7f0; color: #8a94a6; font-size: 12px;
+}
+.search b { color: #c0c7d3; font-weight: 400; margin-right: 8px; }
+.city { position: absolute; left: 444px; top: 16px; height: 38px; line-height: 38px; color: #475569; font-size: 12px; }
+.city b { color: #0f172a; }
+.top-actions { position: absolute; right: 26px; top: 16px; width: 250px; height: 38px; color: #64748b; font-size: 12px; }
+.top-actions span { white-space: nowrap; }
+.top-actions .bell { position: absolute; right: 152px; top: 9px; font-size: 16px; color: #64748b; }
+.top-actions .dot { position: absolute; right: 147px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #ff5a3c; }
+.topbar-title { position: absolute; left: 26px; top: 19px; font-size: 15px; font-weight: 700; }
+.topbar-sub { position: absolute; left: 26px; top: 42px; color: #94a3b8; font-size: 11px; }
+.h1 { position: absolute; left: 28px; top: 94px; font-size: 28px; font-weight: 800; letter-spacing: .5px; }
+.sub { position: absolute; left: 28px; top: 138px; color: #7b8496; font-size: 12px; }
+.sub b { color: #ff5a3c; }
+.btn { display: inline-block; height: 40px; line-height: 40px; padding: 0 20px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; }
+.btn-primary { background: #ff5a3c; color: #fff; }
+.btn-dark { background: #0f172a; color: #fff; }
+.btn-ghost { background: #fff; color: #334155; border: 1px solid #dbe2ec; }
+.btn-green { background: #16a34a; color: #fff; }
+.btn-red-ghost { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
+.btn-sm { height: 30px; line-height: 30px; padding: 0 12px; border-radius: 8px; font-size: 11px; }
+.card {
+  position: absolute; background: #fff; border: 1px solid #e9edf4; border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+}
+.card-head { font-size: 15px; font-weight: 800; }
+.muted { color: #7b8496; }
+.small { font-size: 11px; }
+.badge {
+  display: inline-block; height: 22px; line-height: 22px; padding: 0 9px;
+  border-radius: 11px; font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.badge-green { background: #e9f8ef; color: #15803d; }
+.badge-orange { background: #fff3e6; color: #c2410c; }
+.badge-red { background: #feecec; color: #b91c1c; }
+.badge-gray { background: #f1f5f9; color: #64748b; }
+.badge-blue { background: #eaf1ff; color: #1d4ed8; }
+.badge-purple { background: #f3e8ff; color: #6d28d9; }
+.hero {
+  position: absolute; left: 28px; top: 180px; width: 1164px; height: 190px;
+  background: #16213a; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, .14);
+}
+.hero .c1 { position: absolute; right: 120px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: #1d2b49; }
+.hero .c2 { position: absolute; right: -40px; top: 90px; width: 190px; height: 190px; border-radius: 50%; background: #223253; }
+.hero .eyebrow { position: absolute; left: 30px; top: 24px; color: #ff8d75; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
+.hero .title { position: absolute; left: 30px; top: 48px; width: 600px; color: #fff; font-size: 30px; line-height: 1.28; font-weight: 800; }
+.hero .meta { position: absolute; left: 30px; top: 128px; color: #aebbd0; font-size: 12px; }
+.hero .cta { position: absolute; left: 30px; top: 150px; height: 34px; line-height: 34px; padding: 0 16px; border-radius: 9px; background: #ff5a3c; color: #fff; font-size: 11px; font-weight: 700; }
+.hero .datebox { position: absolute; right: 34px; top: 28px; width: 136px; height: 132px; border-radius: 16px; background: #ff5a3c; color: #fff; }
+.hero .datebox .d { position: absolute; left: 0; top: 14px; width: 136px; text-align: center; font-size: 52px; line-height: 56px; font-weight: 800; }
+.hero .datebox .m { position: absolute; left: 0; top: 74px; width: 136px; text-align: center; font-size: 11px; letter-spacing: 2px; }
+.hero .datebox .w { position: absolute; left: 0; top: 96px; width: 136px; text-align: center; font-size: 10px; color: #ffd8cf; letter-spacing: 1px; }
+.chips { position: absolute; left: 28px; top: 390px; height: 36px; }
+.chip {
+  display: inline-block; height: 34px; line-height: 32px; padding: 0 17px;
+  border-radius: 17px; border: 1px solid #e2e7f0; background: #fff;
+  color: #475569; font-size: 12px; margin-right: 10px;
+}
+.chip.active { background: #0f172a; color: #fff; border-color: #0f172a; font-weight: 700; }
+.filter-select {
+  display: inline-block; height: 34px; line-height: 32px; padding: 0 14px;
+  border-radius: 10px; border: 1px solid #e2e7f0; background: #fff; color: #475569; font-size: 12px; margin-left: 8px;
+}
+.section-row { position: absolute; left: 28px; top: 440px; width: 1164px; }
+.section-title { font-size: 17px; font-weight: 800; }
+.section-more { position: absolute; right: 0; top: 2px; color: #ff5a3c; font-size: 11px; font-weight: 700; }
+.event-card {
+  position: absolute; width: 372px; height: 200px; background: #fff;
+  border: 1px solid #e9edf4; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, .05);
+}
+.poster { position: absolute; left: 0; top: 0; width: 372px; height: 96px; overflow: hidden; }
+.poster .circle { position: absolute; right: -22px; top: -42px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.12); }
+.poster .date { position: absolute; left: 16px; top: 12px; color: #fff; font-size: 23px; font-weight: 800; letter-spacing: 1px; }
+.poster .date span { font-size: 10px; font-weight: 400; letter-spacing: 1px; color: rgba(255,255,255,.78); margin-left: 4px; }
+.poster .kind { position: absolute; left: 16px; top: 50px; color: rgba(255,255,255,.82); font-size: 10px; letter-spacing: 2px; }
+.poster .status { position: absolute; right: 12px; top: 12px; background: rgba(255,255,255,.94); color: #0f766e; font-size: 10px; font-weight: 700; padding: 5px 9px; border-radius: 11px; }
+.event-title { position: absolute; left: 16px; top: 110px; width: 338px; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.event-meta { position: absolute; left: 16px; top: 136px; width: 338px; color: #7b8496; font-size: 11px; }
+.event-foot { position: absolute; left: 16px; top: 162px; color: #ff5a3c; font-size: 16px; font-weight: 800; }
+.event-foot span { color: #94a3b8; font-size: 10px; font-weight: 400; }
+.event-deadline { position: absolute; right: 14px; top: 166px; color: #94a3b8; font-size: 10px; }
+</style></head>
+<body><div class="app">
+    <div class="sidebar">
+      <div class="brand"><div class="logo">拾</div><div class="brand-name">拾光<span>现场</span></div></div>
+      <div class="role-pill"><i></i>参与者</div>
+      <div class="menu"><div class="item active"><span class="item-dot"></span>发现活动</div><div class="item"><span class="item-dot"></span>我的报名<span class="count">1</span></div><div class="item"><span class="item-dot"></span>电子票</div><div class="item"><span class="item-dot"></span>消息通知</div></div>
+      
+      <div class="profile">
+        <div class="avatar">体</div>
+        <div class="pname">体验用户</div>
+        <div class="prole">演示账号</div>
+      </div>
+    </div>
+    <div class="main">
+      
+    <div class="topbar">
+      <div class="search">搜索活动、艺人或场馆</div><div class="city">城市：<b>上海</b></div>
+      <div class="top-actions">
+        <span style="position:absolute;right:100px;top:0;line-height:38px;">帮助中心</span>
+        <span style="position:absolute;right:44px;top:0;line-height:38px;">体验用户</span>
+        <span style="position:absolute;right:0;top:2px;width:34px;height:34px;border-radius:50%;background:#eef2f7;text-align:center;line-height:34px;color:#0f172a;font-weight:700;">体</span>
+      </div>
+    </div>
+      <div class="h1">发现好活动</div><div class="sub">上海 · 本周有 <b>28</b> 场活动正在报名，按你的偏好推荐</div>
+      <div class="hero">
+        <div class="c1"></div><div class="c2"></div>
+        <div class="eyebrow">WEEKEND FEATURED · 本周精选</div>
+        <div class="title">城市漫游音乐节<br>在日落之前，听见城市</div>
+        <div class="meta">10 月 31 日 14:00 · 徐汇滨江草坪 · 余票充足</div>
+        <div class="cta">查看详情 →</div>
+        <div class="datebox"><div class="d">31</div><div class="m">OCTOBER</div><div class="w">SATURDAY</div></div>
+      </div>
+      <div class="chips">
+        <span class="chip active">全部</span><span class="chip">音乐节</span><span class="chip">戏剧</span>
+        <span class="chip">展览</span><span class="chip">亲子</span><span class="chip">运动</span>
+        <span class="filter-select">时间：本周 ▾</span><span class="filter-select">价格 ▾</span><span class="filter-select">区域 ▾</span>
+      </div>
+      <div class="section-row"><span class="section-title">为你推荐</span><span class="section-more">查看全部 28 场 →</span></div>
+      
+    <div class="event-card" style="left:28px;top:470px;">
+      <div class="poster" style="background:#1d4ed8;">
+        <div class="circle"></div>
+        <div class="date">30<span>OCT</span></div>
+        <div class="kind">JAZZ NIGHT</div>
+        <div class="status">余票 42</div>
+      </div>
+      <div class="event-title">秋日爵士夜 · 三重奏</div>
+      <div class="event-meta">10 月 30 日 19:30 · 蓝调小剧场</div>
+      <div class="event-foot">¥ 180 <span>起</span></div>
+      <div class="event-deadline">报名截止 10/30</div>
+    </div>
+      
+    <div class="event-card" style="left:424px;top:470px;">
+      <div class="poster" style="background:#7c3aed;">
+        <div class="circle"></div>
+        <div class="date">31<span>OCT</span></div>
+        <div class="kind">THEATRE</div>
+        <div class="status">余票 8</div>
+      </div>
+      <div class="event-title">沉浸式话剧《夜航》</div>
+      <div class="event-meta">10 月 31 日 19:30 · 西岸艺术中心</div>
+      <div class="event-foot">¥ 280 <span>起</span></div>
+      <div class="event-deadline">报名截止 10/30</div>
+    </div>
+      
+    <div class="event-card" style="left:820px;top:470px;">
+      <div class="poster" style="background:#0f766e;">
+        <div class="circle"></div>
+        <div class="date">01<span>NOV</span></div>
+        <div class="kind">EXHIBITION</div>
+        <div class="status">已售罄</div>
+      </div>
+      <div class="event-title">草间弥生：无限镜屋</div>
+      <div class="event-meta">11 月 1 日 10:00 · 当代艺术博物馆</div>
+      <div class="event-foot">¥ 120 <span>起</span></div>
+      <div class="event-deadline">可加入候补</div>
+    </div>
+      
+    <div class="event-card" style="left:28px;top:686px;">
+      <div class="poster" style="background:#b45309;">
+        <div class="circle"></div>
+        <div class="date">02<span>NOV</span></div>
+        <div class="kind">FAMILY</div>
+        <div class="status">余票 26</div>
+      </div>
+      <div class="event-title">亲子科学秀《飞向月球》</div>
+      <div class="event-meta">11 月 2 日 14:00 · 科技馆剧场</div>
+      <div class="event-foot">¥ 99 <span>起</span></div>
+      <div class="event-deadline">报名截止 11/01</div>
+    </div>
+      
+    <div class="event-card" style="left:424px;top:686px;">
+      <div class="poster" style="background:#be123c;">
+        <div class="circle"></div>
+        <div class="date">02<span>NOV</span></div>
+        <div class="kind">OUTDOOR</div>
+        <div class="status">余票 15</div>
+      </div>
+      <div class="event-title">城市骑行 · 落日线</div>
+      <div class="event-meta">11 月 2 日 16:00 · 徐汇滨江集合</div>
+      <div class="event-foot">¥ 68 <span>起</span></div>
+      <div class="event-deadline">报名截止 11/01</div>
+    </div>
+      
+    <div class="event-card" style="left:820px;top:686px;">
+      <div class="poster" style="background:#0e7490;">
+        <div class="circle"></div>
+        <div class="date">03<span>NOV</span></div>
+        <div class="kind">COMEDY</div>
+        <div class="status">已售罄</div>
+      </div>
+      <div class="event-title">即兴喜剧开放麦</div>
+      <div class="event-meta">11 月 3 日 20:00 · 喜剧盒子</div>
+      <div class="event-foot">¥ 80 <span>起</span></div>
+      <div class="event-deadline">候补 12 人</div>
+    </div>
+    </div></div></body></html>

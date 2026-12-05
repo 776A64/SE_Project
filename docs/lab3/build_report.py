@@ -15,7 +15,7 @@ WKHTML = Path(r"D:/wkhtmltopdf/bin/wkhtmltopdf.exe")
 CSS = """
 @page { margin: 18mm 16mm; }
 body { font-family: "Microsoft YaHei", "Segoe UI", sans-serif; font-size: 10.5pt;
-       line-height: 1.7; color: #1f2937; max-width: 940px; margin: 0 auto; }
+       line-height: 1.6; color: #1f2937; max-width: 940px; margin: 0 auto; }
 h1 { font-size: 20pt; border-bottom: 3px solid #ff5a3c; padding-bottom: 8px; }
 h2 { font-size: 14pt; margin-top: 26px; border-left: 5px solid #ff5a3c; padding-left: 10px; }
 h3 { font-size: 11.5pt; margin-top: 18px; }
@@ -32,11 +32,14 @@ blockquote { border-left: 4px solid #ffb4a2; background: #fff7f5; margin: 8px 0;
 img { max-width: 100%; page-break-inside: avoid; }
 h2, h3 { page-break-after: avoid; }
 tr { page-break-inside: avoid; }
-thead { display: table-row-group; }
+thead { display: table-header-group; }
 p { orphans: 3; widows: 3; }
 table.shots td { border: 0; padding: 4px; text-align: center; font-size: 8.5pt; color: #4b5563; }
 table.shots img { width: 100%; border: 1px solid #e5e7eb; }
 table.shots { page-break-inside: avoid; }
+ul:last-child { margin-bottom: 0; }
+.pagebreak { page-break-after: always; height: 0; margin: 0; }
+ul.refs { column-count: 2; column-gap: 26px; font-size: 9pt; line-height: 1.45; }
 """
 
 
@@ -50,6 +53,10 @@ def main() -> int:
     body = markdown.markdown(
         source.read_text(encoding="utf-8"),
         extensions=["tables", "fenced_code", "toc", "sane_lists"],
+    )
+    body = body.replace(
+        '<h2 id="参考文献">参考文献</h2>' + chr(10) + '<ul>',
+        '<h2 id="参考文献">参考文献</h2>' + chr(10) + '<ul class="refs">',
     )
     html = (
         "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"

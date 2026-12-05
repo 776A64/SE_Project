@@ -1,0 +1,40 @@
+[MAIN]
+max-line-length = 100
+ignore-long-lines = ^\s*(# )?<?https?://\S+>?$
+ignore-paths = ^(instance|docs|UI界面|UML|\.venv)/
+
+[MESSAGES CONTROL]
+disable =
+    missing-module-docstring,
+    too-few-public-methods,
+    duplicate-code,
+    fixme,
+    locally-disabled
+
+[DESIGN]
+max-args = 8
+max-attributes = 12
+max-bool-expr = 5
+max-branches = 12
+max-locals = 15
+max-parents = 7
+max-public-methods = 20
+max-returns = 6
+max-statements = 60
+min-public-methods = 1
+
+[FORMAT]
+indent-string = '    '
+max-module-lines = 800
+
+[SIMILARITIES]
+min-similarity-lines = 12
+ignore-comments = yes
+ignore-docstrings = yes
+ignore-imports = yes
+
+[VARIABLES]
+dummy-variables-rgx = _+$|(_[a-zA-Z0-9_]*[a-zA-Z0-9]+?$)|dummy|^ignored_|^unused_
+
+[TYPECHECK]
+ignored-modules = flask

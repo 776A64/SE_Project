@@ -6,7 +6,7 @@
 
 | 文件 | 内容 |
 | --- | --- |
-| [`实验三报告.md`](实验三报告.md) / [`实验三报告.pdf`](实验三报告.pdf) | 实验报告；由 `build_report.py` 生成，属于本地产物，不纳入 Git |
+| [`241220064-吴嘉聪-实验三.pdf`](241220064-吴嘉聪-实验三.pdf) | 实验报告；属于本地产物，不纳入 Git |
 | [`VERIFY.md`](VERIFY.md) | G1~G8 质量门禁的最终命令与原始结果 |
 | [`TESTPLAN.md`](TESTPLAN.md) | 需求 → 用例映射，E2E-01~27 手工/自动验证清单 |
 | [`shots/`](shots) | 浏览器功能验证截图（列表、详情、报名、票、统计、审核、日志、检票） |
@@ -31,8 +31,8 @@
 ## 重新生成
 
 ```bash
-# 报告 PDF（依赖 markdown、wkhtmltopdf；生成物不入库）
-python docs/lab3/build_report.py docs/lab3/实验三报告.md --pdf
+# 报告 PDF（依赖 wkhtmltopdf；生成物不入库）
+python "C:/Users/THEWJ/.dsh/skills/coursework-writer/scripts/build.py"   docs/lab3/241220064-吴嘉聪-实验三.md -o docs/lab3/241220064-吴嘉聪-实验三.pdf --style lab
 
 # UML PNG（依赖 Java 与 tools/plantuml.jar）
 java -jar tools/plantuml.jar -tpng -o UML/export UML/UML类图.puml

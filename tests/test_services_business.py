@@ -236,6 +236,118 @@ def test_waitlist_join_and_promotion(conn) -> None:
     assert _status(conn, "waitlist", int(entry["id"])) == "PROMOTED"
 
 
+def test_cancel_rolls_back_when_promotion_fails(conn, monkeypatch) -> None:
+    """递补异常时取消失败且保留原报名、票、占位与候补;重试后完整生效。"""
+    organizer = make_user(conn, "org_atomic", "ORGANIZER")
+    admin = make_user(conn, "admin_atomic", "ADMIN")
+    _, session_id, ticket_type_id = publish_event(conn, organizer, admin, quota=1)
+    holder = make_user(conn, "p_atomic_a")
+    waiting = make_user(conn, "p_atomic_b")
+    registrations = RegistrationService(conn)
+    first, _ = registrations.create(holder, session_id, ticket_type_id, "atomic-a", now=T0)
+    confirmed = registrations.confirm(holder, first["id"], now=T0)
+    entry = WaitlistService(conn).join(waiting, session_id, ticket_type_id, now=T0)
+    original = RegistrationService._promote_in_tx
+
+    def fail_promotion(*args, **kwargs):
+        raise RuntimeError("simulated promotion failure")
+
+    monkeypatch.setattr(RegistrationService, "_promote_in_tx", fail_promotion)
+    with pytest.raises(RuntimeError, match="simulated promotion failure"):
+        registrations.cancel(holder, first["id"], "取消失败测试", now=T0)
+    monkeypatch.setattr(RegistrationService, "_promote_in_tx", original)
+
+    assert _status(conn, "registrations", first["id"]) == "CONFIRMED"
+    assert _status(conn, "tickets", int(confirmed["ticket"]["id"])) == "VALID"
+    assert int(event_repo.get_ticket_type(conn, ticket_type_id)["reserved"]) == 1
+    assert _status(conn, "waitlist", int(entry["id"])) == "WAITING"
+    reason = conn.execute(
+        "SELECT cancel_reason FROM registrations WHERE id = ?", (first["id"],)
+    ).fetchone()[0]
+    assert reason is None
+
+    retried = registrations.cancel(holder, first["id"], "重试", now=T0)
+    assert _status(conn, "registrations", first["id"]) == "CANCELLED"
+    assert retried["promoted_registration"] is not None
+    assert _status(conn, "waitlist", int(entry["id"])) == "PROMOTED"
+    assert int(event_repo.get_ticket_type(conn, ticket_type_id)["reserved"]) == 1
+
+
+def test_approval_promotes_waitlist_after_quota_expansion(conn) -> None:
+    """满员时排队,主办方扩容后重新审核通过,同事务内递补候补。"""
+    organizer = make_user(conn, "org_grow", "ORGANIZER")
+    admin = make_user(conn, "admin_grow", "ADMIN")
+    event_id, session_id, ticket_type_id = publish_event(conn, organizer, admin, quota=1)
+    holder = make_user(conn, "p_grow_a")
+    waiting = make_user(conn, "p_grow_b")
+    registrations = RegistrationService(conn)
+    first, _ = registrations.create(holder, session_id, ticket_type_id, "grow-a", now=T0)
+    registrations.confirm(holder, first["id"], now=T0)
+    entry = WaitlistService(conn).join(waiting, session_id, ticket_type_id, now=T0)
+    events = EventService(conn)
+    before = events.get_visible(event_id, organizer)
+    session = before.sessions[0]
+    ticket = session.ticket_types[0]
+    payload = {
+        "expected_version": before.version,
+        "sessions": [
+            {
+                "id": session.id,
+                "name": session.name,
+                "start_time": session.start_time,
+                "end_time": session.end_time,
+                "checkin_start": session.checkin_start,
+                "checkin_end": session.checkin_end,
+                "signup_deadline": session.signup_deadline,
+                "ticket_types": [
+                    {
+                        "id": ticket.id,
+                        "name": ticket.name,
+                        "price_cents": ticket.price_cents,
+                        "quota": ticket.quota + 1,
+                    }
+                ],
+            }
+        ],
+    }
+    events.update(organizer, event_id, payload)
+    assert _status(conn, "events", event_id) == "PENDING_REVIEW"
+    assert _status(conn, "waitlist", int(entry["id"])) == "WAITING"
+
+    events.approve(admin, event_id)
+    final_entry = conn.execute(
+        "SELECT * FROM waitlist WHERE id = ?", (int(entry["id"]),)
+    ).fetchone()
+    assert final_entry["status"] == "PROMOTED"
+    promoted = conn.execute(
+        "SELECT * FROM registrations WHERE id = ?",
+        (int(final_entry["promoted_registration_id"]),),
+    ).fetchone()
+    assert promoted is not None and int(promoted["user_id"]) == waiting.id
+    assert promoted["status"] == "PENDING"
+    assert int(event_repo.get_ticket_type(conn, ticket_type_id)["reserved"]) == 2
+
+
+def test_finished_published_event_rejects_edit(conn) -> None:
+    """已结束的已发布活动不可再编辑,版本与内容保持不变。"""
+    organizer = make_user(conn, "org_finish", "ORGANIZER")
+    admin = make_user(conn, "admin_finish", "ADMIN")
+    event_id, _, _ = publish_event(conn, organizer, admin)
+    events = EventService(conn)
+    before = events.get_visible(event_id, organizer)
+    conn.execute(
+        "UPDATE sessions SET end_time = ? WHERE event_id = ?",
+        ("2000-01-01T00:00:00Z", event_id),
+    )
+    payload = event_payload(title="不应写入的标题", quota=9)
+    payload["expected_version"] = before.version
+    with pytest.raises(StateConflictError, match="活动已结束"):
+        events.update(organizer, event_id, payload)
+    after = events.get_visible(event_id, organizer)
+    assert after.summary.title == before.summary.title
+    assert after.version == before.version
+
+
 def test_event_cancel_keeps_checked_in(conn) -> None:
     """取消活动:PENDING/WAITING 失效、票作废、CHECKED_IN 保留、reserved 归零到已核验数。"""
     organizer = make_user(conn, "org_cancel", "ORGANIZER")

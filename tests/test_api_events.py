@@ -141,6 +141,29 @@ def test_availability_by_session(client: FlaskClient, conn: sqlite3.Connection) 
     assert one["ticket_types"][0]["id"] == ids["ticket_type_id"]
 
 
+def test_availability_of_unpublished_event_is_private(
+    client: FlaskClient,
+    conn: sqlite3.Connection,
+) -> None:
+    """草稿余票与详情同等保护:访客和其他用户 404,属主与管理员可见。"""
+    make_user(conn, "org1", "ORGANIZER")
+    make_user(conn, "alice")
+    make_user(conn, "admin1", "ADMIN")
+    draft_id = _create_draft(conn, _payload(title="未公开草稿"))
+    url = f"/api/events/{draft_id}/availability"
+    assert client.get(url).status_code == 404
+    login(client, "alice")
+    assert client.get(url).status_code == 404
+    client.post("/api/auth/logout", headers=XHR)
+    login(client, "org1")
+    owner = client.get(url)
+    assert owner.status_code == 200
+    assert owner.get_json()["data"]["event_id"] == draft_id
+    client.post("/api/auth/logout", headers=XHR)
+    login(client, "admin1")
+    assert client.get(url).status_code == 200
+
+
 def test_create_event_requires_login_and_role(client: FlaskClient, conn: sqlite3.Connection) -> None:
     """未登录返回 401,非主办方返回 403。"""
     anonymous = client.post("/api/events", json=_payload(), headers=XHR)

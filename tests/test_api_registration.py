@@ -6,6 +6,7 @@ import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
+import pytest
 from flask import Flask
 from flask.testing import FlaskClient
 from service_helpers import T0, iso
@@ -320,3 +321,105 @@ def test_concurrent_registration_only_one_succeeds(app: Flask, conn: sqlite3.Con
     with ThreadPoolExecutor(max_workers=2) as pool:
         codes = list(pool.map(attempt, ["alice", "bob"]))
     assert sorted(codes) == [201, 409]
+
+
+@pytest.mark.parametrize("endpoint", ["/api/registrations", "/api/waitlist"])
+@pytest.mark.parametrize("field", ["session_id", "ticket_type_id"])
+@pytest.mark.parametrize("bad", [True, 1.9, "1.5", "abc", float("inf"), float("nan"), []])
+def test_ticket_endpoints_reject_non_integer_ids(
+    client: FlaskClient,
+    conn: sqlite3.Connection,
+    endpoint: str,
+    field: str,
+    bad: object,
+) -> None:
+    """票务主键不能由布尔、小数、非数字文本、非有限数或容器隐式转换。"""
+    ids = setup_event(conn, quota=2)
+    make_user(conn, "alice")
+    login(client, "alice")
+    payload = {
+        "session_id": ids["session_id"],
+        "ticket_type_id": ids["ticket_type_id"],
+        "idempotency_key": "bad-id",
+    }
+    payload[field] = bad
+    response = client.post(endpoint, json=payload, headers=XHR)
+    assert response.status_code == 400
+    assert response.get_json()["error"]["code"] == "VALIDATION_ERROR"
+    assert conn.execute("SELECT COUNT(*) FROM registrations").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM waitlist").fetchone()[0] == 0
+
+
+def test_registration_rejects_non_finite_raw_json(
+    client: FlaskClient,
+    conn: sqlite3.Connection,
+) -> None:
+    """JSON 数字超出双精度范围时也不能触发 500。"""
+    ids = setup_event(conn, quota=2)
+    make_user(conn, "alice")
+    login(client, "alice")
+    raw = (
+        '{"session_id":1e400,"ticket_type_id":'
+        f'{ids["ticket_type_id"]},"idempotency_key":"huge"}}'
+    )
+    response = client.post(
+        "/api/registrations",
+        data=raw,
+        content_type="application/json",
+        headers=XHR,
+    )
+    assert response.status_code == 400
+    assert response.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.parametrize("reason", [{}, [], 123, True, "超" * 501])
+def test_cancel_rejects_non_text_or_oversized_reason(
+    client: FlaskClient,
+    conn: sqlite3.Connection,
+    reason: object,
+) -> None:
+    """取消原因可为空,但非文本与超长内容必须返回 400 且不改变占位。"""
+    ids = setup_event(conn, quota=1)
+    make_user(conn, "alice")
+    login(client, "alice")
+    registration = _register(client, ids).get_json()["data"]["registration"]
+    reg_id = int(registration["id"])
+    response = client.post(
+        f"/api/registrations/{reg_id}/cancel",
+        json={"reason": reason},
+        headers=XHR,
+    )
+    assert response.status_code == 400
+    assert response.get_json()["error"]["code"] == "VALIDATION_ERROR"
+    row = conn.execute("SELECT status FROM registrations WHERE id = ?", (reg_id,)).fetchone()
+    assert row["status"] == "PENDING"
+    ticket_type = conn.execute(
+        "SELECT reserved FROM ticket_types WHERE id = ?", (ids["ticket_type_id"],)
+    ).fetchone()
+    assert ticket_type["reserved"] == 1
+
+
+def test_cancel_trims_reason_and_allows_blank(
+    client: FlaskClient,
+    conn: sqlite3.Connection,
+) -> None:
+    """合法文本去除首尾空白;纯空白按未填写原因处理。"""
+    ids = setup_event(conn, quota=2)
+    make_user(conn, "alice")
+    login(client, "alice")
+    first = _register(client, ids, "trim").get_json()["data"]["registration"]
+    trimmed = client.post(
+        f"/api/registrations/{first['id']}/cancel",
+        json={"reason": "  行程变更  "},
+        headers=XHR,
+    )
+    assert trimmed.status_code == 200
+    assert trimmed.get_json()["data"]["registration"]["cancel_reason"] == "行程变更"
+    second = _register(client, ids, "blank").get_json()["data"]["registration"]
+    blank = client.post(
+        f"/api/registrations/{second['id']}/cancel",
+        json={"reason": "   "},
+        headers=XHR,
+    )
+    assert blank.status_code == 200
+    assert blank.get_json()["data"]["registration"]["cancel_reason"] is None

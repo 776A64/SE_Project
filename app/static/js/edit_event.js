@@ -378,7 +378,7 @@ function collect() {
     promo_paid: dom.promoPaid.checked ? 1 : 0,
     sessions,
   };
-  if (state.version != null) payload.version = state.version;
+  if (state.version != null) payload.expected_version = state.version;
   return payload;
 }
 

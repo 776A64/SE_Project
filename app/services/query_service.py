@@ -228,15 +228,7 @@ class QueryService(Service):
     def detail(self, event_id: int, actor: CurrentUser | None = None) -> EventDetail:
         """读取活动详情;未发布活动仅属主/管理员可见(否则 404 不泄露)。"""
         conn = self._db()
-        row = event_repo.get(conn, event_id)
-        if row is None:
-            raise NotFoundError("活动不存在")
-        if str(row["status"]) != "PUBLISHED":
-            allowed = actor is not None and (
-                actor.id == int(row["organizer_id"]) or "ADMIN" in actor.roles
-            )
-            if not allowed:
-                raise NotFoundError("活动不存在")
+        row = self._visible_event(conn, event_id, actor)
         sessions = [
             _session_info(conn, item)
             for item in event_repo.list_sessions(conn, event_id)
@@ -260,12 +252,11 @@ class QueryService(Service):
         self,
         event_id: int,
         session_id: int | None = None,
+        actor: CurrentUser | None = None,
     ) -> dict[str, Any]:
-        """返回活动/指定场次的票种余量(公开接口,不做可见性拦截之外的鉴权)。"""
+        """返回活动/指定场次的票种余量;可见性规则与详情一致。"""
         conn = self._db()
-        event = event_repo.get(conn, event_id)
-        if event is None:
-            raise NotFoundError("活动不存在")
+        self._visible_event(conn, event_id, actor)
         if session_id is not None:
             session = event_repo.get_session(conn, session_id)
             if session is None or int(session["event_id"]) != event_id:
@@ -282,6 +273,24 @@ class QueryService(Service):
                 for item in event_repo.list_sessions(conn, event_id)
             ],
         }
+
+    def _visible_event(
+        self,
+        conn: sqlite3.Connection,
+        event_id: int,
+        actor: CurrentUser | None,
+    ) -> sqlite3.Row:
+        """读取当前用户可见的活动;未发布活动仅属主/管理员可见,否则 404。"""
+        row = event_repo.get(conn, event_id)
+        if row is None:
+            raise NotFoundError("活动不存在")
+        if str(row["status"]) != "PUBLISHED":
+            allowed = actor is not None and (
+                actor.id == int(row["organizer_id"]) or "ADMIN" in actor.roles
+            )
+            if not allowed:
+                raise NotFoundError("活动不存在")
+        return row
 
     @staticmethod
     def _validate_range(params: dict[str, Any]) -> None:

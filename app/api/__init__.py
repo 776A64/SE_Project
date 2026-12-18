@@ -12,6 +12,7 @@ from typing import Any
 from flask import Blueprint, Flask, Response, jsonify, request
 
 from app.errors import ValidationError
+from app.validators import require_int as validate_int
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 _STATE: dict[str, bool] = {"ready": False}
@@ -37,25 +38,11 @@ def optional_body() -> dict[str, Any]:
 
 
 def require_int(payload: Mapping[str, Any], field: str) -> int:
-    """从请求体读取必填整数字段,缺失或非法时报 400。"""
+    """读取必填的数据库主键:只接受可表示为 SQLite 有符号 64 位整数的正整数。"""
     value = payload.get(field)
     if value is None or value == "":
         raise ValidationError(f"缺少字段: {field}")
-    try:
-        return int(value)
-    except (TypeError, ValueError) as exc:
-        raise ValidationError(f"字段 {field} 必须是整数") from exc
-
-
-def optional_int(payload: Mapping[str, Any], field: str) -> int | None:
-    """从请求体读取可选整数字段。"""
-    value = payload.get(field)
-    if value is None or value == "":
-        return None
-    try:
-        return int(value)
-    except (TypeError, ValueError) as exc:
-        raise ValidationError(f"字段 {field} 必须是整数") from exc
+    return validate_int(value, field, min_value=1, max_value=2**63 - 1)
 
 
 def register_api(app: Flask) -> None:

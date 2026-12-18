@@ -31,6 +31,7 @@ from app.services.common import (
     text_field,
 )
 from app.services.query_service import EventDetail, QueryService
+from app.services.registration_service import RegistrationService
 
 _EDITABLE_STATUSES = frozenset({"DRAFT", "REJECTED", "PUBLISHED"})
 _SESSION_TIME_FIELDS = ("start_time", "end_time", "checkin_start", "checkin_end", "signup_deadline")
@@ -198,6 +199,11 @@ class EventService(Service):
             status = str(row["status"])
             if status not in _EDITABLE_STATUSES:
                 raise StateConflictError("当前状态不可修改,请先撤回或等待审核结束")
+            sessions = event_repo.list_sessions(conn, event_id)
+            if status == "PUBLISHED" and (
+                not sessions or str(sessions[-1]["end_time"]) <= as_iso()
+            ):
+                raise StateConflictError("活动已结束,不可修改")
             expected = payload.get("expected_version")
             if expected is not None:
                 if isinstance(expected, bool) or not isinstance(expected, int):
@@ -286,9 +292,10 @@ class EventService(Service):
             row = get_event(conn, event_id)
             if str(row["status"]) != "PENDING_REVIEW":
                 raise StateConflictError("仅待审核活动可以通过")
+            now_iso = as_iso()
             self._transition(conn, event_id, int(row["version"]), "PUBLISHED", "PENDING_REVIEW", {
                 "approved_by": admin.id,
-                "approved_at": as_iso(),
+                "approved_at": now_iso,
                 "reject_reason": None,
             })
             audit_service.log(
@@ -301,6 +308,10 @@ class EventService(Service):
                 after_status="PUBLISHED",
                 detail="审核通过并发布",
             )
+            promoter = RegistrationService(conn)
+            for session in event_repo.list_sessions(conn, event_id):
+                for ticket_type in event_repo.list_ticket_types(conn, int(session["id"])):
+                    promoter.promote_available_in_tx(conn, int(ticket_type["id"]), now_iso)
         return self.get_visible(event_id, admin)
 
     def reject(
@@ -343,6 +354,7 @@ class EventService(Service):
     ) -> EventDetail:
         """取消已发布且未结束的活动:报名失效、票作废、候补取消、reserved 归零。"""
         user = require_role_of(actor, "ORGANIZER")
+        reason = optional_text(reason, "取消原因")
         now = as_iso()
         with self._write() as conn:
             row = get_event(conn, event_id)

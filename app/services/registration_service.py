@@ -31,6 +31,7 @@ from app.services.common import (
     get_event,
     get_session,
     get_ticket_type,
+    optional_text,
     require_actor,
     require_role_of,
     require_self,
@@ -278,6 +279,7 @@ class RegistrationService(Service):
     ) -> dict[str, Any]:
         """取消 PENDING/CONFIRMED 报名,释放名额并递补候补。"""
         user = require_actor(actor)
+        reason = optional_text(reason, "取消原因")
         now_iso = as_iso(now)
         ticket_type_id = 0
         with self._write() as conn:
@@ -319,7 +321,7 @@ class RegistrationService(Service):
                 detail=f"取消报名,释放票种 {ticket_type_id} 一个名额",
             )
             cancelled = reg_repo.get(conn, registration_id)
-        promoted = self.promote_waitlist(ticket_type_id)
+            promoted = self._promote_in_tx(conn, ticket_type_id, now_iso)
         return {
             "registration": cancelled,
             "ticket": ticket,
@@ -379,6 +381,18 @@ class RegistrationService(Service):
         """为指定票种递补队首候补;无空位/已截止/已满时返回 None。"""
         with self._write() as conn:
             return self._promote_in_tx(conn, ticket_type_id, as_iso(now))
+
+    def promote_available_in_tx(
+        self,
+        conn: sqlite3.Connection,
+        ticket_type_id: int,
+        now_iso: str,
+    ) -> list[sqlite3.Row]:
+        """在调用方的写事务内按顺序递补,直到该票种没有余量或队列为空。"""
+        promoted: list[sqlite3.Row] = []
+        while (row := self._promote_in_tx(conn, ticket_type_id, now_iso)) is not None:
+            promoted.append(row)
+        return promoted
 
     # ---- 内部辅助 ----
 

@@ -82,7 +82,7 @@ def get_availability(event_id: int) -> Any:
     """活动余票:可按 session_id 只看某个场次。"""
     session_id = (request.args.get("session_id") or "").strip()
     selected = int(session_id) if session_id.isdigit() else None
-    return ok(jsonable(QueryService().availability(event_id, selected)))
+    return ok(jsonable(QueryService().availability(event_id, selected, current_user())))
 
 
 @event_bp.post("/events")
